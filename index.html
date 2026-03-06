@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#03040a"/>
+<title>QuizForge ULTRA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<style>
+:root {
+  --bg:#03040a;--s1:#080d1a;--s2:#0d1526;--s3:#111d33;
+  --accent:#00d4ff;--a2:#7c3aed;--ng:#00ff88;--np:#ff00d4;
+  --gold:#ffc300;--red:#ff3860;--green:#00e676;
+  --text:#e8f4ff;--muted:rgba(232,244,255,0.4);
+  --border:rgba(0,212,255,0.1);--bh:rgba(0,212,255,0.35);
+  --r:14px;--rsm:9px;--tr:0.18s cubic-bezier(0.4,0,0.2,1);
+}
+.tS{--cc:#00d4ff;--cg:rgba(0,212,255,.15)}
+.tH{--cc:#ffc300;--cg:rgba(255,195,0,.15)}
+.tT{--cc:#00ff88;--cg:rgba(0,255,136,.15)}
+.tG{--cc:#ff6b35;--cg:rgba(255,107,53,.15)}
+.tP{--cc:#ff00d4;--cg:rgba(255,0,212,.15)}
+.tM{--cc:#7c3aed;--cg:rgba(124,58,237,.15)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow-x:hidden}
+body{min-height:100%;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:998;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,.04) 3px,rgba(0,0,0,.04) 4px);}
+.bgl{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bgg{background-image:linear-gradient(rgba(0,212,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.03) 1px,transparent 1px);
+  background-size:50px 50px;}
+.bgw{background:radial-gradient(ellipse 60% 40% at 10% 15%,rgba(0,212,255,.08) 0%,transparent 70%),
+  radial-gradient(ellipse 50% 35% at 90% 80%,rgba(124,58,237,.1) 0%,transparent 70%);}
+.star{position:absolute;border-radius:50%;background:#fff;animation:sTw var(--dur,3s) ease-in-out infinite var(--dl,0s);}
+@keyframes sTw{0%,100%{opacity:.1}50%{opacity:.8}}
+#app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+.pe-active{transition:all .4s cubic-bezier(.4,0,.2,1)}
+.pl-active{transition:all .25s cubic-bezier(.4,0,.2,1)}
+.pef{opacity:0;transform:translateY(24px) scale(.97)}
+.plt{opacity:0;transform:translateY(-12px) scale(.99)}
+.se-active,.sl-active{transition:all .3s ease}
+.sef{opacity:0;transform:translateY(12px)}
+.slt{opacity:0;transform:translateY(-6px)}
+/* SPLASH */
+.splash{position:fixed;inset:0;z-index:9999;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;}
+.sp-hex{width:100px;height:100px;clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  background:linear-gradient(135deg,#00d4ff,#7c3aed,#00ff88);display:flex;align-items:center;justify-content:center;
+  font-size:2.8rem;margin:0 auto;animation:hexIn 3s ease-in-out;
+  box-shadow:0 0 60px rgba(0,212,255,.6),0 0 120px rgba(124,58,237,.4);}
+@keyframes hexIn{0%{transform:scale(0) rotate(-180deg);opacity:0}60%{transform:scale(1.15) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+.sp-title{font-family:'Orbitron',sans-serif;font-size:2.5rem;font-weight:900;letter-spacing:6px;
+  background:linear-gradient(90deg,#00d4ff,#7c3aed,#00ff88,#00d4ff);background-size:200% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:shimmer 2s linear infinite,fadeT 1s ease .3s both;}
+@keyframes shimmer{from{background-position:0%}to{background-position:200%}}
+@keyframes fadeT{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.sp-sub{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);letter-spacing:4px;text-transform:uppercase;animation:fadeT 1s ease .6s both;}
+.sp-bar{width:200px;height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;animation:fadeT 1s ease .8s both;}
+.sp-fill{height:100%;background:linear-gradient(90deg,#00d4ff,#7c3aed);animation:lfill 1.8s ease .6s both;}
+@keyframes lfill{from{width:0}to{width:100%}}
+.sp-dev{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:rgba(255,255,255,.25);letter-spacing:2px;animation:fadeT 1s ease 1s both;text-align:center;line-height:2;}
+.sp-exit-la{transition:all .6s ease}.sp-exit-lt{opacity:0;transform:scale(1.04)}
+/* SETUP */
+.setup{width:100%;max-width:460px;padding:40px 18px;display:flex;flex-direction:column;align-items:center;gap:20px;}
+.av-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:100%;}
+.av-opt{aspect-ratio:1;border-radius:12px;background:var(--s2);border:2px solid var(--border);
+  font-size:1.5rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--tr);}
+.av-opt:hover{border-color:var(--bh);transform:scale(1.06)}
+.av-opt.sel{border-color:var(--accent);box-shadow:0 0 20px rgba(0,212,255,.2);background:rgba(0,212,255,.08);}
+.ninp{width:100%;padding:16px 18px;background:var(--s2);border:1px solid var(--border);border-radius:var(--r);
+  color:var(--text);font-family:'Inter',sans-serif;font-size:.95rem;outline:none;transition:var(--tr);}
+.ninp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,.1)}
+.ninp::placeholder{color:var(--muted)}
+/* LANDING - TWO BIG MODE BUTTONS */
+.landing{width:100%;max-width:460px;padding:32px 16px 48px;display:flex;flex-direction:column;align-items:center;gap:20px;}
+.land-hdr{display:flex;align-items:center;gap:12px;width:100%;padding:13px 16px;background:var(--s1);
+  border:1px solid var(--border);border-radius:var(--r);position:relative;overflow:hidden;}
+.land-hdr::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);}
+.hav{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--a2));
+  display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;box-shadow:0 0 20px rgba(0,212,255,.3);}
+.hinf{flex:1}
+.hlv{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;}
+.hnm{font-size:.88rem;font-weight:700}
+.xptr{height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-top:5px}
+.xpfl{height:100%;background:linear-gradient(90deg,var(--accent),var(--a2));border-radius:2px;transition:width 1.2s ease;}
+.hrt{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.hxp{font-family:'Orbitron',monospace;font-size:.82rem;font-weight:700;color:var(--gold);}
+.hgm{font-family:'JetBrains Mono',monospace;font-size:.55rem;color:var(--muted);}
+.mode-split{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.split-card{
+  background:var(--s1);border:2px solid var(--border);border-radius:18px;
+  padding:28px 18px;display:flex;flex-direction:column;align-items:center;gap:12px;
+  cursor:pointer;transition:all .25s ease;text-align:center;position:relative;overflow:hidden;
+}
+.split-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--sc,var(--accent));opacity:0;transition:opacity .2s;}
+.split-card:hover::before{opacity:1}
+.split-card:hover{border-color:var(--sc,var(--accent));transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.4),0 0 30px var(--scg,var(--glow));}
+.sc-icon{font-size:2.8rem;line-height:1}
+.sc-title{font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700;letter-spacing:2px;}
+.sc-desc{font-size:.75rem;color:var(--muted);line-height:1.5}
+.sc-pill{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:4px 12px;border-radius:20px;border:1px solid;margin-top:4px;}
+.land-footer{text-align:center;font-family:'JetBrains Mono',monospace;font-size:.58rem;color:rgba(255,255,255,.15);letter-spacing:1px;line-height:2.2;}
+.dev-credit{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:rgba(0,212,255,.4);letter-spacing:1.5px;text-align:center;}
+/* COMMON PANEL/CARD */
+.panel{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:18px;}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.plbl{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--accent);letter-spacing:2.5px;text-transform:uppercase;}
+.phint{font-size:.72rem;color:var(--muted)}
+/* SCREEN: PLAY HOME */
+.play-home{width:100%;max-width:460px;padding:16px 16px 40px;display:flex;flex-direction:column;gap:13px;}
+.back-btn{
+  display:flex;align-items:center;gap:8px;width:fit-content;
+  background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;
+  padding:8px 14px;font-size:.78rem;font-weight:600;color:var(--muted);
+  cursor:pointer;transition:var(--tr);
+}
+.back-btn:hover{border-color:var(--bh);color:var(--text)}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mc{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:13px 12px;cursor:pointer;
+  transition:var(--tr);display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;}
+.mc::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--mc,var(--accent));opacity:0;transition:opacity .2s;}
+.mc:hover::after,.mc.sel::after{opacity:1}
+.mc:hover{border-color:var(--bh);transform:translateY(-2px)}
+.mc.sel{border-color:var(--mc,var(--accent))}
+.mcic{font-size:1.4rem}.mcnm{font-size:.8rem;font-weight:700}.mcds{font-size:.67rem;color:var(--muted);line-height:1.4}
+.mcbg{font-family:'JetBrains Mono',monospace;font-size:.57rem;padding:2px 8px;border-radius:20px;align-self:flex-start;
+  background:rgba(0,0,0,.3);border:1px solid var(--mc,var(--accent));color:var(--mc,var(--accent));}
+.cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cc{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:12px;cursor:pointer;transition:var(--tr);display:flex;align-items:center;gap:10px;}
+.cc:hover{border-color:var(--bh);transform:translateX(2px)}
+.cc.sel{background:rgba(0,0,0,.2);border-color:var(--cc,var(--accent));box-shadow:0 0 16px var(--cg,rgba(0,212,255,.1));}
+.cem{font-size:1.3rem;flex-shrink:0}.cnm{font-size:.8rem;font-weight:600}.cct{font-family:'JetBrains Mono',monospace;font-size:.57rem;color:var(--muted);}
+.diff-row{display:flex;gap:8px}
+.db{flex:1;background:var(--s2);border:1px solid var(--border);border-radius:var(--rsm);color:var(--muted);
+  font-family:'Inter',sans-serif;font-size:.8rem;font-weight:700;padding:11px 6px;cursor:pointer;transition:var(--tr);text-align:center;}
+.db:hover{border-color:var(--bh);color:var(--text)}
+.db.e.sel{background:rgba(0,230,118,.1);border-color:#00e676;color:#00e676}
+.db.m.sel{background:rgba(255,195,0,.1);border-color:var(--gold);color:var(--gold)}
+.db.h.sel{background:rgba(255,56,96,.1);border-color:var(--red);color:var(--red)}
+.cnt-row{display:flex;gap:8px}
+.cb{flex:1;background:var(--s2);border:1px solid var(--border);border-radius:var(--rsm);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:700;padding:10px 6px;cursor:pointer;transition:var(--tr);text-align:center;}
+.cb.sel{background:rgba(0,212,255,.1);border-color:var(--accent);color:var(--accent)}.cb:hover{border-color:var(--bh)}
+.nav-tabs{display:flex;gap:6px;background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:4px;}
+.ntb{flex:1;padding:9px 5px;border:none;border-radius:var(--rsm);background:transparent;color:var(--muted);
+  font-family:'Inter',sans-serif;font-size:.74rem;font-weight:600;cursor:pointer;transition:var(--tr);display:flex;flex-direction:column;align-items:center;gap:3px;}
+.ntb .ti{font-size:.9rem}
+.ntb.active{background:rgba(0,212,255,.1);color:var(--text);}
+.ntb:hover:not(.active){background:rgba(255,255,255,.04);color:var(--text)}
+.sg4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.sb{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:13px;display:flex;flex-direction:column;gap:3px;}
+.sbv{font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:700;color:var(--accent)}
+.sbv.gold{color:var(--gold)}.sbv.green{color:var(--green)}.sbv.pink{color:var(--np)}
+.sbl{font-family:'JetBrains Mono',monospace;font-size:.57rem;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+.lbe{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.lbe:last-child{border-bottom:none;padding-bottom:0}
+.lbp{font-family:'Orbitron',monospace;font-size:.82rem;font-weight:700;width:26px;text-align:center;flex-shrink:0;}
+.lbp.p1{color:var(--gold)}.lbp.p2{color:#94a3b8}.lbp.p3{color:#cd7c2d}
+.lbav{font-size:1rem;flex-shrink:0}.lbif{flex:1}
+.lbnm{font-size:.8rem;font-weight:600}.lbmt{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);margin-top:2px}
+.lbsc{font-family:'Orbitron',monospace;font-size:.88rem;font-weight:700;color:var(--gold)}
+.ach-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.at{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:11px 7px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.at.earned{border-color:rgba(255,195,0,.3);background:rgba(255,195,0,.05);}
+.atic{font-size:1.4rem;filter:grayscale(1) brightness(.4)}.at.earned .atic{filter:none}
+.atnm{font-size:.63rem;font-weight:600;line-height:1.3}.atnm.earned{color:var(--gold)}
+.atrq{font-family:'JetBrains Mono',monospace;font-size:.53rem;color:var(--muted)}
+/* STUDY HOME */
+.study-home{width:100%;max-width:460px;padding:16px 16px 40px;display:flex;flex-direction:column;gap:13px;}
+.study-cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.study-cat{background:var(--s1);border:2px solid var(--border);border-radius:var(--r);padding:16px;
+  cursor:pointer;transition:var(--tr);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;position:relative;overflow:hidden;}
+.study-cat::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--cc,var(--accent));opacity:0;transition:opacity .2s;}
+.study-cat:hover::after,.study-cat.sel::after{opacity:1}
+.study-cat:hover{border-color:var(--bh);transform:translateY(-2px);}
+.study-cat.sel{border-color:var(--cc,var(--accent));box-shadow:0 0 20px var(--cg,rgba(0,212,255,.1));}
+.study-cat-icon{font-size:1.8rem}
+.study-cat-name{font-size:.82rem;font-weight:700}
+.study-cat-prog{width:100%;height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-top:4px;}
+.study-cat-fill{height:100%;background:var(--cc,var(--accent));border-radius:2px;transition:width .8s ease;}
+.study-diff-row{display:flex;gap:8px;}
+.std-db{flex:1;background:var(--s2);border:1px solid var(--border);border-radius:var(--rsm);color:var(--muted);
+  font-family:'Inter',sans-serif;font-size:.8rem;font-weight:700;padding:11px 6px;cursor:pointer;transition:var(--tr);text-align:center;}
+.std-db:hover{border-color:var(--bh);color:var(--text)}
+.std-db.e.sel{background:rgba(0,230,118,.1);border-color:#00e676;color:#00e676}
+.std-db.m.sel{background:rgba(255,195,0,.1);border-color:var(--gold);color:var(--gold)}
+.std-db.h.sel{background:rgba(255,56,96,.1);border-color:var(--red);color:var(--red)}
+.btn-start-study{width:100%;padding:17px;background:linear-gradient(135deg,#00ff88,#00d4ff);border:none;border-radius:var(--r);
+  color:#000;font-family:'Orbitron',sans-serif;font-size:.88rem;font-weight:700;letter-spacing:3px;cursor:pointer;transition:all .3s ease;
+  box-shadow:0 4px 24px rgba(0,255,136,.25);}
+.btn-start-study:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,255,136,.4);}
+.btn-start-study:disabled{opacity:.25;cursor:not-allowed}
+/* FLASHCARD REVIEWER */
+.reviewer{width:100%;max-width:460px;padding:12px 14px 40px;display:flex;flex-direction:column;gap:14px;}
+.rev-topbar{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px;}
+.rev-tags{display:flex;gap:6px;flex:1}
+.rtag{font-family:'JetBrains Mono',monospace;font-size:.57rem;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:20px;}
+.rtag-c{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25);color:var(--accent)}
+.rtag-e{background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.25);color:var(--green)}
+.rtag-m{background:rgba(255,195,0,.1);border:1px solid rgba(255,195,0,.25);color:var(--gold)}
+.rtag-h{background:rgba(255,56,96,.1);border:1px solid rgba(255,56,96,.25);color:var(--red)}
+.rev-counter{font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700;color:var(--accent);flex-shrink:0;}
+.rev-prog-bar{height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;}
+.rev-prog-fill{height:100%;background:linear-gradient(90deg,var(--ng),var(--accent));border-radius:3px;transition:width .5s ease;}
+/* FLASHCARD */
+.card-scene{width:100%;perspective:1000px;}
+.flash-card{
+  position:relative;width:100%;min-height:260px;
+  transform-style:preserve-3d;transition:transform .6s cubic-bezier(.4,0,.2,1);
+  cursor:pointer;
+}
+.flash-card.flipped{transform:rotateY(180deg);}
+.card-face{
+  position:absolute;inset:0;
+  background:var(--s1);border:1px solid var(--border);border-radius:18px;
+  padding:28px 24px;
+  display:flex;flex-direction:column;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  min-height:260px;
+}
+.card-face.back{transform:rotateY(180deg);border-color:rgba(0,255,136,.2);background:rgba(0,255,136,.03);}
+.card-face::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--a2),var(--ng));border-radius:18px 18px 0 0;opacity:.6;}
+.card-face.back::before{background:linear-gradient(90deg,var(--ng),var(--accent));}
+.card-hint-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.card-face.back .card-hint-label{color:var(--ng);}
+.card-emoji{font-size:2rem;margin-bottom:12px;}
+.card-analogy{font-size:1rem;font-weight:500;line-height:1.7;color:var(--text);flex:1;}
+.card-tap-hint{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);text-align:center;margin-top:16px;letter-spacing:1px;}
+.card-answer-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--ng);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.card-question{font-size:.82rem;color:var(--muted);margin-bottom:12px;font-style:italic;border-left:2px solid rgba(0,212,255,.3);padding-left:10px;}
+.card-answer{font-family:'Orbitron',monospace;font-size:1.05rem;font-weight:700;color:var(--ng);margin-bottom:8px;}
+.card-options{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;}
+.card-opt{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:.75rem;display:flex;gap:6px;align-items:flex-start;}
+.card-opt.correct-opt{border-color:rgba(0,230,118,.4);background:rgba(0,230,118,.07);}
+.opt-letter{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;color:var(--muted);flex-shrink:0;margin-top:1px;}
+.card-opt.correct-opt .opt-letter{color:var(--green);}
+.card-explanation{font-size:.75rem;color:var(--muted);line-height:1.5;border-top:1px solid rgba(255,255,255,.06);padding-top:10px;margin-top:10px;}
+/* CARD NAV */
+.card-nav{display:flex;gap:10px;align-items:center;}
+.nav-arrow{flex:1;padding:13px;background:var(--s1);border:1px solid var(--border);border-radius:var(--rsm);
+  color:var(--text);font-family:'Orbitron',monospace;font-size:.78rem;font-weight:700;letter-spacing:1px;
+  cursor:pointer;transition:var(--tr);text-align:center;}
+.nav-arrow:hover:not(:disabled){border-color:var(--bh);transform:translateY(-1px)}
+.nav-arrow:disabled{opacity:.3;cursor:not-allowed}
+.nav-flip{flex:1.5;padding:13px;background:linear-gradient(135deg,rgba(0,255,136,.1),rgba(0,212,255,.1));
+  border:1px solid rgba(0,255,136,.25);border-radius:var(--rsm);
+  color:var(--ng);font-family:'Orbitron',monospace;font-size:.78rem;font-weight:700;letter-spacing:1px;
+  cursor:pointer;transition:var(--tr);text-align:center;}
+.nav-flip:hover{border-color:rgba(0,255,136,.5);transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,255,136,.15);}
+/* SELF RATING */
+.self-rate{display:flex;flex-direction:column;gap:8px;}
+.rate-label{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;text-align:center;}
+.rate-btns{display:flex;gap:8px;}
+.rate-btn{flex:1;padding:10px;border:1px solid var(--border);border-radius:var(--rsm);background:var(--s2);
+  cursor:pointer;transition:var(--tr);font-size:.78rem;font-weight:600;font-family:'Inter',sans-serif;color:var(--muted);}
+.rate-btn:hover{transform:translateY(-1px)}
+.rate-btn.easy-r{border-color:rgba(0,230,118,.4);color:var(--green);background:rgba(0,230,118,.08);}
+.rate-btn.medium-r{border-color:rgba(255,195,0,.4);color:var(--gold);background:rgba(255,195,0,.08);}
+.rate-btn.hard-r{border-color:rgba(255,56,96,.4);color:var(--red);background:rgba(255,56,96,.08);}
+/* STUDY COMPLETE */
+.study-done{background:var(--s1);border:1px solid rgba(0,255,136,.2);border-radius:var(--r);padding:24px;text-align:center;display:flex;flex-direction:column;gap:12px;}
+.sd-icon{font-size:3rem;animation:trB .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes trB{from{transform:scale(0) rotate(-30deg)}to{transform:scale(1) rotate(0)}}
+.sd-title{font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:700;letter-spacing:2px;color:var(--ng);}
+.sd-stat{font-size:.82rem;color:var(--muted)}
+.sd-scores{display:flex;justify-content:center;gap:20px;margin:4px 0;}
+.sd-sc{text-align:center}
+.sd-sc-val{font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:700;color:var(--accent)}
+.sd-sc-val.green{color:var(--green)}.sd-sc-val.gold{color:var(--gold)}.sd-sc-val.red{color:var(--red)}
+.sd-sc-lbl{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted)}
+/* QUIZ */
+.quiz{width:100%;max-width:460px;padding:12px 14px 36px;display:flex;flex-direction:column;gap:12px;}
+.qtb{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;position:relative;overflow:hidden;}
+.qtb::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--a2));transform:scaleX(var(--prog,0));transform-origin:left;transition:transform .5s ease;}
+.tbl{flex:1}.tb-tags{display:flex;gap:5px;margin-bottom:5px}
+.tag{font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:1.5px;text-transform:uppercase;padding:3px 7px;border-radius:20px;}
+.tgc{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25);color:var(--accent)}
+.tge{background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.25);color:var(--green)}
+.tgm{background:rgba(255,195,0,.1);border:1px solid rgba(255,195,0,.25);color:var(--gold)}
+.tgh{background:rgba(255,56,96,.1);border:1px solid rgba(255,56,96,.25);color:var(--red)}
+.tgmd{background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.25);color:#a78bfa}
+.tbpt{font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--muted);}
+.cmb{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.cmbm{display:flex;flex-direction:column;align-items:center;background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:6px 10px;min-width:48px;transition:all .3s;}
+.cmbm.blz{border-color:var(--red);box-shadow:0 0 18px rgba(255,56,96,.3);animation:blzP .4s ease infinite alternate;}
+@keyframes blzP{from{box-shadow:0 0 8px rgba(255,56,96,.2)}to{box-shadow:0 0 26px rgba(255,56,96,.5)}}
+.cmbl{font-family:'JetBrains Mono',monospace;font-size:.5rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.cmbv{font-family:'Orbitron',monospace;font-size:.88rem;font-weight:700;color:var(--np);line-height:1;}
+.scblk{display:flex;flex-direction:column;align-items:flex-end;}
+.scv{font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;color:var(--gold);line-height:1;}
+.mlv{font-family:'JetBrains Mono',monospace;font-size:.57rem;color:var(--np);letter-spacing:1px;}
+.sd-ban{background:rgba(255,56,96,.08);border:1px solid rgba(255,56,96,.3);border-radius:var(--rsm);
+  padding:8px 14px;display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--red);}
+.lls{display:flex;gap:7px;}
+.llb{flex:1;background:var(--s1);border:1px solid var(--border);border-radius:var(--rsm);padding:8px 5px;
+  cursor:pointer;transition:var(--tr);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;}
+.llb:hover:not(:disabled):not(.used){border-color:var(--bh);transform:translateY(-2px)}
+.llb:disabled,.llb.used{opacity:.25;cursor:not-allowed;filter:grayscale(1)}
+.llic{font-size:.95rem;line-height:1}.lllb{font-family:'JetBrains Mono',monospace;font-size:.48rem;color:var(--muted);}
+.qc{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:18px;position:relative;overflow:hidden;transition:border-color .3s,box-shadow .3s;}
+.qc.cs{border-color:rgba(0,230,118,.4);box-shadow:0 0 28px rgba(0,230,118,.08)}
+.qc.ws{border-color:rgba(255,56,96,.4);box-shadow:0 0 28px rgba(255,56,96,.08)}
+.qc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--a2),var(--ng));opacity:.6;}
+.qnum{font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+.qtxt{font-size:clamp(.9rem,3.5vw,1.1rem);font-weight:600;line-height:1.6;margin-bottom:16px;}
+.trow{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.trw{position:relative;width:50px;height:50px;flex-shrink:0}
+.tsvg{width:50px;height:50px;transform:rotate(-90deg)}
+.tbg{fill:none;stroke:rgba(255,255,255,.05);stroke-width:5}
+.tfg{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-dasharray:132;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear,stroke .3s;}
+.tfg.warn{stroke:var(--gold)}.tfg.crit{stroke:var(--red);animation:cF .5s ease infinite alternate;}
+@keyframes cF{from{opacity:1}to{opacity:.4}}
+.tnm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:.88rem;font-weight:700;}
+.tinf{flex:1}.tql{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);}
+.blbar{width:100%;height:7px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;margin-bottom:12px;}
+.blfl{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--green),var(--gold),var(--red));transition:width 1s linear;}
+.answers{display:flex;flex-direction:column;gap:8px}
+.ab{display:flex;align-items:center;gap:11px;background:var(--s1);border:1px solid var(--border);border-radius:var(--rsm);
+  color:var(--text);font-family:'Inter',sans-serif;font-size:.87rem;font-weight:500;padding:12px 13px;cursor:pointer;transition:all .15s ease;text-align:left;width:100%;position:relative;overflow:hidden;}
+.ab::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);opacity:0;transition:opacity .2s;}
+.ab:hover:not(:disabled)::before{opacity:1}
+.ab:hover:not(:disabled){border-color:rgba(0,212,255,.3);background:rgba(0,212,255,.04);transform:translateX(4px);}
+.ak{flex-shrink:0;width:27px;height:27px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:600;color:var(--muted);transition:var(--tr);position:relative;z-index:1;}
+.ab:hover:not(:disabled) .ak{background:rgba(0,212,255,.15);border-color:var(--accent);color:var(--accent);}
+.atxt{position:relative;z-index:1;flex:1;line-height:1.4}
+.ab.correct{border-color:var(--green);background:rgba(0,230,118,.06);}
+.ab.correct .ak{background:var(--green);border-color:var(--green);color:#000}
+.ab.wrong{border-color:var(--red);background:rgba(255,56,96,.06)}
+.ab.wrong .ak{background:var(--red);border-color:var(--red);color:#fff}
+.ab.elim{opacity:.2;cursor:not-allowed;transform:none !important}.ab.elim::before{display:none}
+.ab:disabled{cursor:default}.ab.hinted{border-color:rgba(255,195,0,.4);background:rgba(255,195,0,.04)}
+.fb{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px;display:flex;align-items:center;gap:11px;}
+.fbic{font-size:1.3rem;flex-shrink:0}.fbbd{flex:1}
+.fbtt{font-family:'Orbitron',monospace;font-size:.77rem;font-weight:700;letter-spacing:1px;margin-bottom:3px;}
+.fbtt.c{color:var(--green)}.fbtt.w{color:var(--red)}.fbtt.t{color:var(--gold)}.fbtt.s{color:var(--np)}
+.fbex{font-size:.73rem;color:var(--muted);line-height:1.45}
+.fbrt{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.fbpt{font-family:'Orbitron',monospace;font-size:.88rem;font-weight:700;color:var(--gold);white-space:nowrap;}
+.btnnx{background:linear-gradient(135deg,var(--accent),var(--a2));border:none;border-radius:8px;color:#fff;
+  font-family:'Orbitron',monospace;font-size:.67rem;font-weight:700;letter-spacing:1px;padding:9px 13px;cursor:pointer;transition:var(--tr);white-space:nowrap;}
+.btnnx:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,212,255,.3)}
+.go-ov{position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(3,4,10,.93);backdrop-filter:blur(8px);gap:22px;}
+.goi{font-size:5rem;animation:goSh .5s ease 3}
+@keyframes goSh{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.got{font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;letter-spacing:4px;color:var(--red);text-shadow:0 0 40px rgba(255,56,96,.6);}
+.gos{font-size:.88rem;color:var(--muted);text-align:center}
+/* RESULTS */
+.results{width:100%;max-width:460px;padding:28px 16px 48px;display:flex;flex-direction:column;align-items:center;gap:17px;}
+.cf{position:fixed;pointer-events:none;z-index:900;width:8px;height:12px;border-radius:2px;animation:cfF var(--dur,2s) ease-in var(--dl,0s) both;}
+@keyframes cfF{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx,0px),110vh) rotate(var(--rot,720deg));opacity:0}}
+.rh{text-align:center}
+.rtrop{font-size:4.5rem;display:block;margin-bottom:12px;animation:trB .6s cubic-bezier(.34,1.56,.64,1);}
+.rttl{font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:900;letter-spacing:4px;}
+.rmsg{font-size:.84rem;color:var(--muted);margin-top:6px}
+.rw{position:relative;width:160px;height:160px}
+.rsv{width:160px;height:160px;transform:rotate(-90deg)}
+.rbg{fill:none;stroke:rgba(255,255,255,.05);stroke-width:10}
+.rfg{fill:none;stroke:url(#rg);stroke-width:10;stroke-linecap:round;stroke-dasharray:427;stroke-dashoffset:427;transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1);}
+.rin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.rnum{font-family:'Orbitron',monospace;font-size:2.8rem;font-weight:900;line-height:1}
+.rden{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--muted)}
+.rsg{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;width:100%}
+.rst{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:13px;}
+.rsl{font-family:'JetBrains Mono',monospace;font-size:.57rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:3px;}
+.rsv2{font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:700;color:var(--accent)}
+.rsv2.gold{color:var(--gold)}.rsv2.green{color:var(--green)}.rsv2.pink{color:var(--np)}
+.bgs{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;width:100%}
+.bgb{font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:5px 11px;border-radius:20px;border:1px solid rgba(0,212,255,.25);background:rgba(0,212,255,.08);color:var(--accent);animation:bgIn .4s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes bgIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.xpc{width:100%;background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:17px;text-align:center;position:relative;overflow:hidden;}
+.xpc::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.xpct{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+.xpcn{font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:900;color:var(--gold)}
+.xpcm{font-size:.78rem;color:var(--muted);margin-top:5px}
+.rtabs{display:flex;width:100%;background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:4px;gap:4px;}
+.rtab{flex:1;padding:10px;border:none;border-radius:9px;background:transparent;color:var(--muted);font-family:'Inter',sans-serif;font-size:.76rem;font-weight:600;cursor:pointer;transition:var(--tr);}
+.rtab.active{background:rgba(0,212,255,.1);color:var(--text)}
+.revl{width:100%;display:flex;flex-direction:column;gap:7px}
+.rit{background:var(--s1);border:1px solid var(--border);border-radius:var(--rsm);padding:10px 12px;border-left:3px solid var(--border);}
+.rit.c{border-left-color:var(--green)}.rit.w{border-left-color:var(--red)}
+.riq{font-size:.77rem;font-weight:600;margin-bottom:4px;line-height:1.4}
+.ria{font-family:'JetBrains Mono',monospace;font-size:.61rem;line-height:1.6}
+.ria .ca{color:var(--green)}.ria .wa{color:var(--red)}
+.rbtns{display:flex;flex-direction:column;gap:9px;width:100%}
+.btnrp{padding:17px;background:linear-gradient(135deg,#00d4ff,#7c3aed);border:none;border-radius:var(--r);color:#fff;font-family:'Orbitron',monospace;font-size:.86rem;font-weight:700;letter-spacing:3px;cursor:pointer;transition:var(--tr);box-shadow:0 4px 22px rgba(0,212,255,.3);}
+.btnrp:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,212,255,.5)}
+.btnsc{padding:13px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:var(--r);color:var(--muted);font-family:'Inter',sans-serif;font-size:.86rem;font-weight:600;cursor:pointer;transition:var(--tr);}
+.btnsc:hover{border-color:var(--bh);color:var(--text)}
+/* FX */
+.fp{position:fixed;pointer-events:none;z-index:800;font-family:'Orbitron',monospace;font-size:1.3rem;font-weight:700;animation:fpF 1s ease forwards;white-space:nowrap;}
+@keyframes fpF{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-90px) scale(.5)}}
+.fp.combo{font-size:1.6rem;color:var(--np);text-shadow:0 0 20px rgba(255,0,212,.6)}
+.fp.pts{color:var(--gold);text-shadow:0 0 20px rgba(255,195,0,.6)}
+.fp.streak{color:var(--ng);text-shadow:0 0 20px rgba(0,255,136,.6)}
+.prt{position:fixed;pointer-events:none;z-index:799;width:6px;height:6px;border-radius:50%;animation:ptF .8s ease forwards;}
+@keyframes ptF{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:var(--pe)}}
+.sfl{position:fixed;inset:0;pointer-events:none;z-index:700;animation:sfO .4s ease forwards;}
+@keyframes sfO{0%{opacity:.4}100%{opacity:0}}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:rgba(0,212,255,.1);backdrop-filter:blur(16px);border:1px solid rgba(0,212,255,.25);border-radius:var(--rsm);color:var(--accent);padding:11px 20px;font-size:.8rem;font-weight:600;z-index:990;white-space:nowrap;max-width:calc(100vw - 32px);font-family:'JetBrains Mono',monospace;}
+.toast-ea,.toast-la{transition:all .3s ease}.toast-ef{opacity:0;transform:translateX(-50%) translateY(10px)}.toast-lt{opacity:0;transform:translateX(-50%) translateY(10px)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:rgba(0,212,255,.2);border-radius:2px}
+@media(max-width:400px){.landing,.play-home,.study-home,.quiz,.results,.reviewer,.setup{padding-left:10px;padding-right:10px}.mode-split{grid-template-columns:1fr 1fr}}
+.btn-start{width:100%;padding:18px;background:linear-gradient(135deg,#00d4ff 0%,#7c3aed 50%,#00ff88 100%);background-size:200% 100%;border:none;border-radius:var(--r);color:#000;font-family:'Orbitron',sans-serif;font-size:.88rem;font-weight:700;letter-spacing:3px;cursor:pointer;transition:all .4s ease;box-shadow:0 4px 28px rgba(0,212,255,.3);position:relative;overflow:hidden;}
+.btn-start::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-200%);transition:transform .6s ease;}
+.btn-start:hover:not(:disabled)::before{transform:translateX(200%)}
+.btn-start:hover:not(:disabled){background-position:100% 0;box-shadow:0 6px 36px rgba(0,212,255,.5)}
+.btn-start:disabled{opacity:.25;cursor:not-allowed}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00d4ff"/>
+      <stop offset="50%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#00ff88"/>
+    </linearGradient>
+  </defs>
+</svg>
+<div class="bgl bgg"></div>
+<div class="bgl bgw"></div>
+<div class="bgl" id="stars"></div>
+<div id="app">
+  <div v-for="f in fps" :key="f.id" class="fp" :class="f.cls" :style="{left:f.x+'px',top:f.y+'px'}">{{f.t}}</div>
+  <div v-for="p in prts" :key="p.id" class="prt" :style="{left:p.x+'px',top:p.y+'px',background:p.c,'--pe':p.e}"></div>
+  <div v-for="c in cfs" :key="c.id" class="cf" :style="c.s"></div>
+  <div class="sfl" v-if="flash" :style="{background:flash}"></div>
+
+  <!-- SPLASH -->
+  <transition name="sp-exit">
+  <div class="splash" v-if="scr==='splash'">
+    <div class="sp-hex">&#11042;</div>
+    <div class="sp-title">QUIZFORGE</div>
+    <div class="sp-sub">Ultra Premium Edition</div>
+    <div class="sp-bar"><div class="sp-fill"></div></div>
+    <div class="sp-dev">
+      Developed by Justine Villarosa<br/>
+      University of Nueva Caceres &middot; SCIS
+    </div>
+  </div>
+  </transition>
+
+  <!-- SETUP -->
+  <transition name="page" mode="out-in">
+  <div class="setup" v-if="scr==='setup'" key="setup">
+    <div style="text-align:center">
+      <div style="font-size:2.5rem;margin-bottom:8px">&#128126;</div>
+      <div style="font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700;letter-spacing:3px;color:var(--accent)">Create Your Profile</div>
+      <div style="font-size:.8rem;color:var(--muted);margin-top:4px">One-time setup &mdash; personalize your experience</div>
+    </div>
+    <div class="panel" style="width:100%">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--accent);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:12px">Choose Avatar</div>
+      <div class="av-grid">
+        <div v-for="av in avatars" :key="av" class="av-opt" :class="{sel:tmpAv===av}" @click="tmpAv=av">{{av}}</div>
+      </div>
+    </div>
+    <input class="ninp" v-model="tmpNm" placeholder="Enter your gamer name..." maxlength="20"/>
+    <button class="btn-start" :disabled="!tmpNm.trim()" @click="saveProf">&#9889; LAUNCH QUIZFORGE</button>
+  </div>
+  </transition>
+
+  <!-- LANDING (MODE SPLIT) -->
+  <transition name="page" mode="out-in">
+  <div class="landing" v-if="scr==='landing'" key="landing">
+    <div class="land-hdr">
+      <div class="hav">{{prof&&prof.avatar}}</div>
+      <div class="hinf">
+        <div class="hlv">LVL {{pLv}} &middot; {{lvData.title}}</div>
+        <div class="hnm">{{prof&&prof.name}}</div>
+        <div class="xptr"><div class="xpfl" :style="{width:xpPct+'%'}"></div></div>
+      </div>
+      <div class="hrt">
+        <div class="hxp">{{totXP.toLocaleString()}} XP</div>
+        <div class="hgm">{{gPlayed}} games</div>
+      </div>
+    </div>
+
+    <div style="text-align:center">
+      <div style="font-family:'Orbitron',sans-serif;font-size:.75rem;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:8px">Choose Your Mode</div>
+    </div>
+
+    <div class="mode-split">
+      <div class="split-card" style="--sc:#00d4ff;--scg:rgba(0,212,255,.15)" @click="scr='play-home'">
+        <div class="sc-icon">&#9889;</div>
+        <div class="sc-title">PLAY</div>
+        <div class="sc-desc">Test your knowledge under pressure. Timers, streaks, lifelines &amp; leaderboards.</div>
+        <div class="sc-pill" style="color:#00d4ff;border-color:#00d4ff">4 Game Modes</div>
+      </div>
+      <div class="split-card" style="--sc:#00ff88;--scg:rgba(0,255,136,.15)" @click="scr='study-home'">
+        <div class="sc-icon">&#128218;</div>
+        <div class="sc-title">STUDY</div>
+        <div class="sc-desc">Flip through analogy-based flashcards. Learn concepts before you compete.</div>
+        <div class="sc-pill" style="color:#00ff88;border-color:#00ff88">Flashcard Reviewer</div>
+      </div>
+    </div>
+
+    <div class="land-footer">
+      University of Nueva Caceres &middot; School of Computer and Information Sciences<br/>
+      <span class="dev-credit">&#9889; Developed by Justine Villarosa</span>
+    </div>
+  </div>
+  </transition>
+
+  <!-- PLAY HOME -->
+  <transition name="page" mode="out-in">
+  <div class="play-home" v-if="scr==='play-home'" key="play-home">
+    <button class="back-btn" @click="scr='landing'">&#8592; Back</button>
+    <div class="nav-tabs">
+      <button class="ntb" :class="{active:ptab==='play'}" @click="ptab='play'"><span class="ti">&#9889;</span>Play</button>
+      <button class="ntb" :class="{active:ptab==='stats'}" @click="ptab='stats'"><span class="ti">&#128202;</span>Stats</button>
+      <button class="ntb" :class="{active:ptab==='ranks'}" @click="ptab='ranks'"><span class="ti">&#127942;</span>Ranks</button>
+      <button class="ntb" :class="{active:ptab==='awards'}" @click="ptab='awards'"><span class="ti">&#127894;</span>Awards</button>
+    </div>
+    <template v-if="ptab==='play'">
+      <div class="panel">
+        <div class="ph"><div class="plbl">Game Mode</div></div>
+        <div class="mode-grid">
+          <div v-for="m in modes" :key="m.id" class="mc" :class="{sel:selMode===m.id}" :style="{'--mc':m.color}" @click="selMode=m.id">
+            <div class="mcic">{{m.icon}}</div><div class="mcnm">{{m.name}}</div>
+            <div class="mcds">{{m.desc}}</div><div class="mcbg">{{m.badge}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="plbl">Category</div><div class="phint">{{catHint}}</div></div>
+        <div class="cat-grid">
+          <div v-for="c in cats" :key="c.v" class="cc" :class="{sel:selCat===c.v}" :style="{'--cc':c.color,'--cg':c.glow}" @click="selCat=c.v">
+            <div class="cem">{{c.icon}}</div>
+            <div><div class="cnm">{{c.label}}</div><div class="cct">30 questions</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="plbl">Difficulty</div><div class="phint">{{diffHint}}</div></div>
+        <div class="diff-row">
+          <button v-for="d in diffs" :key="d.v" class="db" :class="[d.v[0].toLowerCase(),{sel:selDiff===d.v}]" @click="selDiff=d.v">{{d.label}}</button>
+        </div>
+      </div>
+      <div class="panel" v-if="selMode==='classic'||selMode==='zen'">
+        <div class="ph"><div class="plbl">Questions</div></div>
+        <div class="cnt-row">
+          <button v-for="n in [5,10]" :key="n" class="cb" :class="{sel:selCnt===n}" @click="selCnt=n">{{n}} Qs</button>
+        </div>
+      </div>
+      <button class="btn-start" :disabled="!canStart" @click="startQuiz">{{canStart?'&#9889; START '+mLbl:'Select Category &amp; Difficulty'}}</button>
+    </template>
+    <template v-if="ptab==='stats'">
+      <div class="panel">
+        <div class="ph"><div class="plbl">Performance Overview</div></div>
+        <div class="sg4">
+          <div class="sb"><div class="sbv gold">{{totXP.toLocaleString()}}</div><div class="sbl">Total XP</div></div>
+          <div class="sb"><div class="sbv green">{{gPlayed}}</div><div class="sbl">Games Played</div></div>
+          <div class="sb"><div class="sbv">{{oAcc}}%</div><div class="sbl">Avg Accuracy</div></div>
+          <div class="sb"><div class="sbv pink">{{atBS}}</div><div class="sbl">Best Streak</div></div>
+          <div class="sb"><div class="sbv gold">{{bScore.toLocaleString()}}</div><div class="sbl">Best Score</div></div>
+          <div class="sb"><div class="sbv green">{{totCorr}}</div><div class="sbl">Total Correct</div></div>
+          <div class="sb"><div class="sbv">{{perfG}}</div><div class="sbl">Perfect Games</div></div>
+          <div class="sb"><div class="sbv pink">{{fAvg}}s</div><div class="sbl">Fastest Avg</div></div>
+        </div>
+      </div>
+    </template>
+    <template v-if="ptab==='ranks'">
+      <div class="panel">
+        <div class="ph"><div class="plbl">All-Time Leaderboard</div></div>
+        <div v-if="!lb.length" style="text-align:center;color:var(--muted);padding:24px;font-size:.82rem">No scores yet. Complete a quiz!</div>
+        <div v-for="(e,i) in lb.slice(0,10)" :key="i" class="lbe">
+          <div class="lbp" :class="['p1','p2','p3'][i]||''">{{['&#129351;','&#129352;','&#129353;'][i]||(i+1)}}</div>
+          <div class="lbav">{{e.avatar||'&#128126;'}}</div>
+          <div class="lbif"><div class="lbnm">{{e.name}} &middot; {{e.cat}} &middot; {{e.diff}}</div><div class="lbmt">{{e.correct}}/{{e.total}} &middot; {{e.acc}}% &middot; {{e.mode}} &middot; {{e.date}}</div></div>
+          <div class="lbsc">{{e.score.toLocaleString()}}</div>
+        </div>
+      </div>
+    </template>
+    <template v-if="ptab==='awards'">
+      <div class="panel">
+        <div class="ph"><div class="plbl">Achievement Gallery</div></div>
+        <div class="ach-g">
+          <div v-for="a in allAch" :key="a.id" class="at" :class="{earned:uAch.includes(a.id)}">
+            <div class="atic">{{a.icon}}</div>
+            <div class="atnm" :class="{earned:uAch.includes(a.id)}">{{a.name}}</div>
+            <div class="atrq">{{a.req}}</div>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+  </transition>
+
+  <!-- STUDY HOME -->
+  <transition name="page" mode="out-in">
+  <div class="study-home" v-if="scr==='study-home'" key="study-home">
+    <button class="back-btn" @click="scr='landing'">&#8592; Back</button>
+    <div style="text-align:center">
+      <div style="font-size:2rem;margin-bottom:8px">&#128218;</div>
+      <div style="font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:700;letter-spacing:2px;color:var(--ng)">Flashcard Reviewer</div>
+      <div style="font-size:.78rem;color:var(--muted);margin-top:5px;line-height:1.6">Each card shows an <strong style="color:var(--accent)">analogy clue</strong> on the front.<br/>Flip to reveal the answer, question &amp; explanation.</div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div class="plbl">Choose Category</div></div>
+      <div class="study-cat-grid">
+        <div v-for="c in cats" :key="c.v" class="study-cat" :class="{sel:studyCat===c.v}" :style="{'--cc':c.color,'--cg':c.glow}" @click="studyCat=c.v">
+          <div class="study-cat-icon">{{c.icon}}</div>
+          <div class="study-cat-name">{{c.label}}</div>
+          <div class="study-cat-prog"><div class="study-cat-fill" :style="{width: studyProgress[c.v]+'%'}"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div class="plbl">Difficulty</div></div>
+      <div class="study-diff-row">
+        <button v-for="d in diffs" :key="d.v" class="std-db" :class="[d.v[0].toLowerCase(),{sel:studyDiff===d.v}]" @click="studyDiff=d.v">{{d.label}}</button>
+      </div>
+    </div>
+    <button class="btn-start-study" :disabled="!studyCat||!studyDiff" @click="startStudy">
+      {{studyCat&&studyDiff?'&#128218; START REVIEWING':'Select Category &amp; Difficulty'}}
+    </button>
+  </div>
+  </transition>
+
+  <!-- LOADING -->
+  <transition name="page" mode="out-in">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;min-height:100vh;" v-if="scr==='loading'" key="loading">
+    <div style="width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;position:relative;">
+      <div style="position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent);border-right-color:var(--a2);animation:spin .9s linear infinite;"></div>
+      &#11042;
+    </div>
+    <div style="font-family:'Orbitron',sans-serif;font-size:.95rem;font-weight:700;letter-spacing:3px;color:var(--accent)">{{scr==='loading'?loadMsg:''}}</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--muted)">{{loadSub}}</div>
+  </div>
+  </transition>
+
+  <!-- REVIEWER (FLASHCARDS) -->
+  <transition name="page" mode="out-in">
+  <div class="reviewer" v-if="scr==='reviewer'" key="reviewer">
+    <div class="rev-topbar">
+      <div class="rev-tags">
+        <span class="rtag rtag-c">{{studyCat}}</span>
+        <span class="rtag" :class="studyDiff==='Easy'?'rtag-e':studyDiff==='Medium'?'rtag-m':'rtag-h'">{{studyDiff}}</span>
+        <span class="rtag rtag-c" style="background:rgba(0,255,136,.08);border-color:rgba(0,255,136,.2);color:var(--ng)">STUDY</span>
+      </div>
+      <div class="rev-counter">{{studyIdx+1}} / {{studyCards.length}}</div>
+    </div>
+    <div class="rev-prog-bar"><div class="rev-prog-fill" :style="{width:((studyIdx+1)/studyCards.length*100)+'%'}"></div></div>
+
+    <!-- FLASHCARD -->
+    <div class="card-scene" @click="flipCard">
+      <div class="flash-card" :class="{flipped:cardFlipped}">
+        <!-- FRONT: ANALOGY CLUE -->
+        <div class="card-face">
+          <div class="card-hint-label">&#128161; Analogy Clue &mdash; Q{{studyIdx+1}}</div>
+          <div class="card-emoji">{{studyCards[studyIdx]&&studyCards[studyIdx].emoji}}</div>
+          <div class="card-analogy">{{studyCards[studyIdx]&&studyCards[studyIdx].analogy}}</div>
+          <div class="card-tap-hint">&#128070; Tap card to reveal answer</div>
+        </div>
+        <!-- BACK: ANSWER + EXPLANATION -->
+        <div class="card-face back">
+          <div class="card-answer-label">&#9989; Answer Revealed</div>
+          <div class="card-question">{{studyCards[studyIdx]&&studyCards[studyIdx].question}}</div>
+          <div class="card-answer">{{studyCards[studyIdx]&&studyCards[studyIdx].correctText}}</div>
+          <div class="card-options">
+            <div v-for="(txt,letter) in (studyCards[studyIdx]&&studyCards[studyIdx].options)" :key="letter"
+              class="card-opt" :class="{'correct-opt':letter===(studyCards[studyIdx]&&studyCards[studyIdx].correct)}">
+              <span class="opt-letter">{{letter}}.</span>
+              <span style="font-size:.73rem;line-height:1.4">{{txt}}</span>
+            </div>
+          </div>
+          <div class="card-explanation">{{studyCards[studyIdx]&&studyCards[studyIdx].explanation}}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SELF RATING (only visible when flipped) -->
+    <transition name="se">
+    <div class="self-rate" v-if="cardFlipped">
+      <div class="rate-label">How well did you know this?</div>
+      <div class="rate-btns">
+        <button class="rate-btn easy-r" @click="rateCard('easy')">&#128077; Got it!</button>
+        <button class="rate-btn medium-r" @click="rateCard('medium')">&#129300; Almost</button>
+        <button class="rate-btn hard-r" @click="rateCard('hard')">&#128128; Missed</button>
+      </div>
+    </div>
+    </transition>
+
+    <!-- CARD NAV -->
+    <div class="card-nav">
+      <button class="nav-arrow" :disabled="studyIdx===0" @click="prevCard">&#8592; Prev</button>
+      <button class="nav-flip" @click="flipCard">{{cardFlipped?'&#128260; Hide':'&#128260; Reveal'}}</button>
+      <button class="nav-arrow" :disabled="studyIdx===studyCards.length-1&&!cardFlipped" @click="nextCard">Next &#8594;</button>
+    </div>
+
+    <button class="back-btn" style="align-self:center" @click="scr='study-home'">&#8592; Back to Study Menu</button>
+  </div>
+  </transition>
+
+  <!-- STUDY COMPLETE -->
+  <transition name="page" mode="out-in">
+  <div style="width:100%;max-width:460px;padding:40px 16px;" v-if="scr==='study-done'" key="study-done">
+    <div class="study-done">
+      <div class="sd-icon">&#127891;</div>
+      <div class="sd-title">SESSION COMPLETE!</div>
+      <div class="sd-stat">You reviewed all {{studyCards.length}} cards in {{studyCat}} &middot; {{studyDiff}}</div>
+      <div class="sd-scores">
+        <div class="sd-sc"><div class="sd-sc-val green">{{studyRatings.easy}}</div><div class="sd-sc-lbl">Got It</div></div>
+        <div class="sd-sc"><div class="sd-sc-val gold">{{studyRatings.medium}}</div><div class="sd-sc-lbl">Almost</div></div>
+        <div class="sd-sc"><div class="sd-sc-val red">{{studyRatings.hard}}</div><div class="sd-sc-lbl">Missed</div></div>
+      </div>
+      <div style="font-size:.8rem;color:var(--muted)">Ready to test yourself?</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+      <button class="btn-start" @click="goPlayFromStudy">&#9889; Quiz This Topic Now!</button>
+      <button class="btn-start-study" @click="restartStudy">&#128260; Review Again</button>
+      <button class="btnsc" @click="scr='landing'">&#8592; Back to Home</button>
+    </div>
+  </div>
+  </transition>
+
+  <!-- QUIZ -->
+  <transition name="page" mode="out-in">
+  <div class="quiz" v-if="scr==='quiz'" key="quiz">
+    <div class="sd-ban" v-if="selMode==='sudden'">&#128128; SUDDEN DEATH &mdash; One wrong answer ends the game!</div>
+    <div class="qtb" :style="{'--prog':progPct/100}">
+      <div class="tbl">
+        <div class="tb-tags">
+          <span class="tag tgc">{{selCat}}</span>
+          <span class="tag" :class="selDiff==='Easy'?'tge':selDiff==='Medium'?'tgm':'tgh'">{{selDiff}}</span>
+          <span class="tag tgmd">{{mLbl}}</span>
+        </div>
+        <div class="tbpt">Q{{qIdx+1}} / {{qs.length}} &middot; {{progPct.toFixed(0)}}%</div>
+      </div>
+      <div class="cmb">
+        <div class="cmbm" :class="{blz:streak>=5}">
+          <div class="cmbl">streak</div>
+          <div class="cmbv">{{streak}}&#128293;</div>
+        </div>
+        <div class="scblk">
+          <div class="scv">{{pts2.toLocaleString()}}</div>
+          <div class="mlv">x{{mult}} MULT</div>
+        </div>
+      </div>
+    </div>
+    <div class="lls" v-if="selMode==='classic'||selMode==='sudden'">
+      <button class="llb" :class="{used:uLL.fifty}" :disabled="ansd||uLL.fifty" @click="doFifty">
+        <div class="llic">&#9986;&#65039;</div><div class="lllb">50/50</div>
+      </button>
+      <button class="llb" :class="{used:uLL.hint}" :disabled="ansd||uLL.hint" @click="doHint">
+        <div class="llic">&#128161;</div><div class="lllb">Hint</div>
+      </button>
+      <button class="llb" :class="{used:uLL.analogy}" :disabled="ansd||uLL.analogy" @click="doAnalogy">
+        <div class="llic">&#129504;</div><div class="lllb">Analogy</div>
+      </button>
+      <button class="llb" :class="{used:uLL.time}" :disabled="ansd||uLL.time" @click="doXTime">
+        <div class="llic">&#9203;</div><div class="lllb">+15s</div>
+      </button>
+      <button class="llb" :class="{used:uLL.skip}" :disabled="ansd||uLL.skip" @click="doSkip">
+        <div class="llic">&#9197;&#65039;</div><div class="lllb">Skip</div>
+      </button>
+    </div>
+    <!-- ANALOGY POPUP -->
+    <transition name="se">
+    <div v-if="showAnalogy" style="background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.25);border-radius:var(--rsm);padding:13px 16px;display:flex;gap:10px;align-items:flex-start;">
+      <span style="font-size:1.2rem;flex-shrink:0">&#129504;</span>
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px">Analogy Clue</div>
+        <div style="font-size:.82rem;line-height:1.55;color:var(--text)">{{currentAnalogy}}</div>
+      </div>
+    </div>
+    </transition>
+    <div class="qc" :class="{'cs':ansd&&isCor,'ws':ansd&&!isCor&&!isTout}">
+      <div class="blbar" v-if="selMode==='blitz'"><div class="blfl" :style="{width:(tLeft/tMax*100)+'%'}"></div></div>
+      <div class="trow" v-if="selMode!=='zen'&&selMode!=='blitz'">
+        <div class="trw">
+          <svg class="tsvg" viewBox="0 0 48 48">
+            <circle class="tbg" cx="24" cy="24" r="21"/>
+            <circle class="tfg" :class="tCls" cx="24" cy="24" r="21" :style="{strokeDashoffset:tOff}"/>
+          </svg>
+          <div class="tnm" :style="{color:tClr}">{{tLeft}}</div>
+        </div>
+        <div class="tinf"><div class="tql">Question {{qIdx+1}} of {{qs.length}}</div></div>
+      </div>
+      <div class="qnum" v-if="selMode==='zen'||selMode==='blitz'">Question {{qIdx+1}} of {{qs.length}}</div>
+      <div class="qtxt">{{curQ&&curQ.question}}</div>
+    </div>
+    <div class="answers">
+      <button v-for="(txt,letter) in (curQ&&curQ.options)" :key="letter"
+        class="ab" :class="getAC(letter)"
+        :disabled="ansd||elim.includes(letter)"
+        @click="doAns(letter)" :ref="el=>{if(el)aRfs[letter]=el}">
+        <span class="ak">{{letter}}</span>
+        <span class="atxt">{{txt}}</span>
+      </button>
+    </div>
+    <transition name="se">
+    <div class="fb" v-if="ansd">
+      <span class="fbic">{{fbIc}}</span>
+      <div class="fbbd">
+        <div class="fbtt" :class="fbCl">{{fbTt}}</div>
+        <div class="fbex">{{curQ&&curQ.explanation}}</div>
+      </div>
+      <div class="fbrt">
+        <div class="fbpt" v-if="lastPts>0">+{{lastPts.toLocaleString()}}</div>
+        <button class="btnnx" @click="doNext">{{qIdx+1<qs.length?'Next &#8594;':'Finish &#10003;'}}</button>
+      </div>
+    </div>
+    </transition>
+  </div>
+  </transition>
+
+  <!-- SUDDEN DEATH GAME OVER -->
+  <div class="go-ov" v-if="scr==='gameover'">
+    <div class="goi">&#128128;</div>
+    <div class="got">GAME OVER</div>
+    <div class="gos">You answered <strong>{{sdStr}}</strong> questions before falling!<br/>Score: <strong style="color:var(--gold)">{{pts2.toLocaleString()}}</strong></div>
+    <button class="btnrp" @click="doFinish">View Results &#8594;</button>
+  </div>
+
+  <!-- RESULTS -->
+  <transition name="page" mode="out-in">
+  <div class="results" v-if="scr==='results'" key="results">
+    <div class="rh">
+      <span class="rtrop">{{resTr}}</span>
+      <div class="rttl" :style="{color:resTlC}">{{resTl}}</div>
+      <div class="rmsg">{{resMg}}</div>
+    </div>
+    <div class="rw">
+      <svg class="rsv" viewBox="0 0 170 170">
+        <circle class="rbg" cx="85" cy="85" r="68"/>
+        <circle class="rfg" cx="85" cy="85" r="68" :style="{strokeDashoffset:ringOff}"/>
+      </svg>
+      <div class="rin"><div class="rnum">{{corrCnt}}</div><div class="rden">/ {{qs.length}}</div></div>
+    </div>
+    <div class="rsg">
+      <div class="rst"><div class="rsl">Final Score</div><div class="rsv2 gold">{{pts2.toLocaleString()}}</div></div>
+      <div class="rst"><div class="rsl">Accuracy</div><div class="rsv2 green">{{resAcc}}%</div></div>
+      <div class="rst"><div class="rsl">Best Streak</div><div class="rsv2 pink">{{bestStr}}&#128293;</div></div>
+      <div class="rst"><div class="rsl">Avg Time</div><div class="rsv2">{{resAT}}s</div></div>
+    </div>
+    <div class="bgs" v-if="eBadges.length">
+      <span v-for="(b,i) in eBadges" :key="b" class="bgb" :style="{animationDelay:i*.12+'s'}">{{b}}</span>
+    </div>
+    <div class="xpc">
+      <div class="xpct">XP Earned This Session</div>
+      <div class="xpcn">+{{sXP.toLocaleString()}} XP</div>
+      <div class="xpcm">{{lvUpMsg}}</div>
+    </div>
+    <div class="rtabs">
+      <button class="rtab" :class="{active:rTab==='review'}" @click="rTab='review'">&#128221; Review</button>
+      <button class="rtab" :class="{active:rTab==='ranks'}" @click="rTab='ranks'">&#127942; Leaderboard</button>
+    </div>
+    <div class="revl" v-if="rTab==='review'">
+      <div v-for="(q,i) in qs" :key="i" class="rit" :class="pAns[i]===q.correct?'c':'w'">
+        <div class="riq">{{i+1}}. {{q.question}}</div>
+        <div class="ria">
+          <span v-if="pAns[i]===q.correct" class="ca">&#10003; {{q.correct}}. {{q.options[q.correct]}}</span>
+          <span v-else><span class="wa">&#10007; {{pAns[i]||'&mdash;'}}</span> &middot; <span class="ca">&#10003; {{q.correct}}. {{q.options[q.correct]}}</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="panel" style="width:100%" v-if="rTab==='ranks'">
+      <div v-if="!lb.length" style="text-align:center;color:var(--muted);padding:20px;font-size:.82rem">No scores yet!</div>
+      <div v-for="(e,i) in lb.slice(0,8)" :key="i" class="lbe">
+        <div class="lbp" :class="['p1','p2','p3'][i]||''">{{['&#129351;','&#129352;','&#129353;'][i]||(i+1)}}</div>
+        <div class="lbav">{{e.avatar||'&#128126;'}}</div>
+        <div class="lbif"><div class="lbnm">{{e.name}} &middot; {{e.cat}} &middot; {{e.diff}}</div><div class="lbmt">{{e.correct}}/{{e.total}} &middot; {{e.acc}}% &middot; {{e.mode}} &middot; {{e.date}}</div></div>
+        <div class="lbsc">{{e.score.toLocaleString()}}</div>
+      </div>
+    </div>
+    <div class="rbtns">
+      <button class="btnrp" @click="doReplay">&#9889; Play Again</button>
+      <button class="btnsc" @click="goHome">&#8592; Back to Home</button>
+    </div>
+  </div>
+  </transition>
+
+  <transition name="toast"><div class="toast" v-if="toast">{{toast}}</div></transition>
+</div>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+<script>
+const {createApp,ref,computed,nextTick,onMounted,onUnmounted}=Vue;
+
+const QUESTION_BANK = {
+  "Science": {
+    "Easy": [
+      {question:"What is the chemical symbol for water?",options:{A:"H2O",B:"CO2",C:"O2",D:"NaCl"},correct:"A",explanation:"Water is composed of two hydrogen atoms and one oxygen atom, giving it the formula H2O."},
+      {question:"How many planets are in our solar system?",options:{A:"7",B:"8",C:"9",D:"10"},correct:"B",explanation:"There are 8 planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune."},
+      {question:"What gas do plants absorb during photosynthesis?",options:{A:"Oxygen",B:"Nitrogen",C:"Carbon Dioxide",D:"Hydrogen"},correct:"C",explanation:"Plants absorb CO2 and convert it into glucose and oxygen using sunlight."},
+      {question:"What is the closest star to Earth?",options:{A:"Sirius",B:"Alpha Centauri",C:"Betelgeuse",D:"The Sun"},correct:"D",explanation:"The Sun is approximately 93 million miles from Earth — our nearest star."},
+      {question:"What is the hardest natural substance on Earth?",options:{A:"Gold",B:"Iron",C:"Diamond",D:"Quartz"},correct:"C",explanation:"Diamond scores 10 on the Mohs hardness scale."},
+      {question:"What organ pumps blood through the human body?",options:{A:"Lungs",B:"Liver",C:"Kidney",D:"Heart"},correct:"D",explanation:"The heart is the muscular organ responsible for circulating blood."},
+      {question:"What is the freezing point of water in Celsius?",options:{A:"100°C",B:"0°C",C:"-10°C",D:"32°C"},correct:"B",explanation:"Water freezes at 0°C at standard atmospheric pressure."},
+      {question:"What force pulls objects toward Earth?",options:{A:"Magnetism",B:"Gravity",C:"Friction",D:"Tension"},correct:"B",explanation:"Gravity is the force attracting objects with mass toward one another."},
+      {question:"What is the basic unit of life?",options:{A:"Atom",B:"Tissue",C:"Cell",D:"Organ"},correct:"C",explanation:"The cell is the fundamental structural and functional unit of all living organisms."},
+      {question:"Which planet is known as the Red Planet?",options:{A:"Venus",B:"Jupiter",C:"Saturn",D:"Mars"},correct:"D",explanation:"Mars appears red due to iron oxide (rust) on its surface."},
+    ],
+    "Medium": [
+      {question:"What is the speed of light in a vacuum (approximately)?",options:{A:"150,000 km/s",B:"300,000 km/s",C:"450,000 km/s",D:"600,000 km/s"},correct:"B",explanation:"The speed of light is approximately 299,792 km/s."},
+      {question:"What is the atomic number of Carbon?",options:{A:"4",B:"6",C:"8",D:"12"},correct:"B",explanation:"Carbon has 6 protons in its nucleus, giving it atomic number 6."},
+      {question:"Which part of the cell contains genetic material?",options:{A:"Mitochondria",B:"Ribosome",C:"Nucleus",D:"Cell membrane"},correct:"C",explanation:"The nucleus houses the cell's DNA and controls gene expression."},
+      {question:"What is Newton's Second Law of Motion?",options:{A:"F = mv",B:"F = ma",C:"E = mc²",D:"P = mv"},correct:"B",explanation:"Force equals mass times acceleration (F = ma)."},
+      {question:"What type of bond holds water molecules together?",options:{A:"Ionic bond",B:"Covalent bond",C:"Hydrogen bond",D:"Metallic bond"},correct:"C",explanation:"Water molecules are attracted to each other by hydrogen bonds."},
+      {question:"Which planet has the most moons?",options:{A:"Jupiter",B:"Saturn",C:"Uranus",D:"Neptune"},correct:"B",explanation:"Saturn has over 140 confirmed moons, the most of any planet."},
+      {question:"What is the powerhouse of the cell?",options:{A:"Nucleus",B:"Golgi apparatus",C:"Mitochondria",D:"Endoplasmic reticulum"},correct:"C",explanation:"Mitochondria produce ATP — the 'powerhouse of the cell'."},
+      {question:"What is the most abundant gas in Earth's atmosphere?",options:{A:"Oxygen",B:"Carbon Dioxide",C:"Nitrogen",D:"Argon"},correct:"C",explanation:"Nitrogen makes up about 78% of Earth's atmosphere."},
+      {question:"What is DNA made of?",options:{A:"Amino acids",B:"Fatty acids",C:"Nucleotides",D:"Monosaccharides"},correct:"C",explanation:"DNA is composed of nucleotides — each containing a phosphate group, a sugar, and a nitrogenous base."},
+      {question:"What does pH measure?",options:{A:"Temperature",B:"Acidity or alkalinity",C:"Electrical charge",D:"Density"},correct:"B",explanation:"pH measures the concentration of hydrogen ions, indicating how acidic or alkaline a solution is."},
+    ],
+    "Hard": [
+      {question:"What is the Heisenberg Uncertainty Principle?",options:{A:"Energy and mass are equivalent",B:"Position and momentum cannot both be precisely known simultaneously",C:"Entropy always increases in a closed system",D:"Force equals mass times acceleration"},correct:"B",explanation:"The more precisely a particle's position is known, the less precisely its momentum can be determined."},
+      {question:"What is the half-life of Carbon-14?",options:{A:"1,430 years",B:"3,680 years",C:"5,730 years",D:"11,460 years"},correct:"C",explanation:"Carbon-14 has a half-life of approximately 5,730 years."},
+      {question:"Which subatomic particle has no electric charge?",options:{A:"Proton",B:"Electron",C:"Neutron",D:"Positron"},correct:"C",explanation:"Neutrons carry no electric charge."},
+      {question:"What is gravitational lensing?",options:{A:"Light absorbed by black holes",B:"Light bending around massive objects due to curved spacetime",C:"Reflection of starlight off planets",D:"Diffraction of radio waves"},correct:"B",explanation:"Massive objects curve spacetime, bending the path of light."},
+      {question:"What type of radiation has the highest penetrating power?",options:{A:"Alpha",B:"Beta",C:"Gamma",D:"Infrared"},correct:"C",explanation:"Gamma rays are high-energy electromagnetic radiation with the greatest penetrating power."},
+      {question:"What is the Pauli Exclusion Principle?",options:{A:"No two identical fermions can occupy the same quantum state simultaneously",B:"Opposite charges attract",C:"Energy is conserved in all systems",D:"Every action has an equal and opposite reaction"},correct:"A",explanation:"No two identical fermions can share the same quantum state."},
+    ],
+  },
+  "History": {
+    "Easy": [
+      {question:"In what year did World War II end?",options:{A:"1943",B:"1944",C:"1945",D:"1946"},correct:"C",explanation:"WWII ended in 1945 — Germany in May, Japan in September."},
+      {question:"Who was the first President of the United States?",options:{A:"Abraham Lincoln",B:"Thomas Jefferson",C:"John Adams",D:"George Washington"},correct:"D",explanation:"George Washington served as the first U.S. President from 1789 to 1797."},
+      {question:"Where were the first modern Olympic Games held (1896)?",options:{A:"Paris",B:"London",C:"Athens",D:"Rome"},correct:"C",explanation:"The modern Olympic Games were revived in Athens, Greece, in 1896."},
+      {question:"Who was the Egyptian queen known for alliances with Julius Caesar and Mark Antony?",options:{A:"Nefertiti",B:"Cleopatra",C:"Hatshepsut",D:"Isis"},correct:"B",explanation:"Cleopatra VII formed alliances with both Julius Caesar and Mark Antony."},
+      {question:"What wall divided East and West Berlin?",options:{A:"The Iron Wall",B:"Hadrian's Wall",C:"The Berlin Wall",D:"The Great Barrier"},correct:"C",explanation:"The Berlin Wall was built in 1961 and fell in 1989."},
+      {question:"Who painted the Mona Lisa?",options:{A:"Michelangelo",B:"Raphael",C:"Leonardo da Vinci",D:"Botticelli"},correct:"C",explanation:"Leonardo da Vinci painted the Mona Lisa between approximately 1503 and 1519."},
+      {question:"In what year did Christopher Columbus first reach the Americas?",options:{A:"1488",B:"1492",C:"1498",D:"1504"},correct:"B",explanation:"Columbus first reached the Americas on October 12, 1492."},
+      {question:"What ancient civilization built the Great Pyramids?",options:{A:"Romans",B:"Greeks",C:"Egyptians",D:"Mesopotamians"},correct:"C",explanation:"The Great Pyramids of Giza were built by ancient Egyptians around 2560 BC."},
+    ],
+    "Medium": [
+      {question:"Which empire was the largest in history by land area?",options:{A:"Roman Empire",B:"British Empire",C:"Mongol Empire",D:"Ottoman Empire"},correct:"B",explanation:"The British Empire covered about 24% of Earth's land area at its peak."},
+      {question:"What ship sank on its maiden voyage in 1912?",options:{A:"Lusitania",B:"Titanic",C:"Britannic",D:"Olympic"},correct:"B",explanation:"The RMS Titanic sank on April 15, 1912, after striking an iceberg."},
+      {question:"Who led the Cuban Revolution in 1959?",options:{A:"Che Guevara",B:"Fulgencio Batista",C:"Fidel Castro",D:"Raúl Castro"},correct:"C",explanation:"Fidel Castro led the Cuban Revolution, establishing a communist government."},
+      {question:"What was the name of the first artificial satellite?",options:{A:"Explorer 1",B:"Vostok 1",C:"Sputnik 1",D:"Apollo 1"},correct:"C",explanation:"Sputnik 1 was launched by the Soviet Union on October 4, 1957."},
+      {question:"The Magna Carta was signed in which year?",options:{A:"1066",B:"1215",C:"1348",D:"1492"},correct:"B",explanation:"King John of England signed the Magna Carta in 1215."},
+      {question:"Which civilization built Machu Picchu?",options:{A:"Aztec",B:"Maya",C:"Olmec",D:"Inca"},correct:"D",explanation:"Machu Picchu was built by the Inca in the 15th century."},
+      {question:"In which country did the Meiji Restoration occur?",options:{A:"China",B:"Korea",C:"Japan",D:"Vietnam"},correct:"C",explanation:"The Meiji Restoration of 1868 modernized Japan."},
+    ],
+    "Hard": [
+      {question:"What was the primary cause of the Thirty Years' War (1618–1648)?",options:{A:"Trade route competition",B:"Religious and political conflicts in the Holy Roman Empire",C:"Ottoman expansion into Europe",D:"Spanish colonialism"},correct:"B",explanation:"The war began as Protestant vs Catholic conflicts and expanded into a European war."},
+      {question:"Who wrote 'The Art of War'?",options:{A:"Confucius",B:"Sun Tzu",C:"Lao Tzu",D:"Mencius"},correct:"B",explanation:"Sun Tzu wrote The Art of War around the 5th century BC."},
+      {question:"The Congress of Vienna (1814–1815) was convened primarily to:",options:{A:"Establish the United Nations",B:"Redraw Europe after Napoleon's defeat",C:"Negotiate the end of WWI",D:"Divide Africa among European powers"},correct:"B",explanation:"The Congress of Vienna reorganized Europe after Napoleon's defeat."},
+      {question:"What was the Sykes-Picot Agreement?",options:{A:"A peace treaty ending WWI",B:"A secret deal dividing the Middle East between Britain and France",C:"A German-Ottoman alliance",D:"A Russia-Britain trade agreement"},correct:"B",explanation:"The 1916 secret treaty divided Ottoman Middle Eastern territories between Britain and France."},
+      {question:"Who was the last Tsar of Russia?",options:{A:"Alexander III",B:"Alexander II",C:"Nicholas I",D:"Nicholas II"},correct:"D",explanation:"Nicholas II was the last Russian Tsar, abdicated 1917 and executed in 1918."},
+    ],
+  },
+  "Technology": {
+    "Easy": [
+      {question:"What does 'CPU' stand for?",options:{A:"Central Processing Unit",B:"Computer Power Unit",C:"Core Program Utility",D:"Central Power Unit"},correct:"A",explanation:"CPU stands for Central Processing Unit."},
+      {question:"Which company created the iPhone?",options:{A:"Samsung",B:"Google",C:"Apple",D:"Microsoft"},correct:"C",explanation:"Apple Inc. released the first iPhone in June 2007."},
+      {question:"What does 'HTML' stand for?",options:{A:"Hyperlink Text Markup Language",B:"HyperText Markup Language",C:"High-level Text Machine Language",D:"Hyper Transfer Markup Language"},correct:"B",explanation:"HTML stands for HyperText Markup Language."},
+      {question:"What is the function of RAM?",options:{A:"Long-term storage",B:"Displaying graphics",C:"Temporary memory for running programs",D:"Internet connectivity"},correct:"C",explanation:"RAM is volatile memory storing data currently used by the CPU."},
+      {question:"What programming language is used for web styling?",options:{A:"JavaScript",B:"Python",C:"CSS",D:"SQL"},correct:"C",explanation:"CSS (Cascading Style Sheets) styles HTML web pages."},
+      {question:"What does 'URL' stand for?",options:{A:"Universal Resource Locator",B:"Uniform Resource Locator",C:"Unified Remote Link",D:"Universal Relay Link"},correct:"B",explanation:"URL stands for Uniform Resource Locator."},
+      {question:"What does 'Wi-Fi' enable?",options:{A:"Wireless internet connectivity",B:"Wired file transfers",C:"Bluetooth pairing",D:"Satellite communication"},correct:"A",explanation:"Wi-Fi allows devices to connect wirelessly via radio waves."},
+      {question:"What language is primarily used for web interactivity?",options:{A:"Java",B:"Python",C:"JavaScript",D:"C++"},correct:"C",explanation:"JavaScript creates interactive and dynamic web pages."},
+    ],
+    "Medium": [
+      {question:"What is the binary representation of decimal 10?",options:{A:"1010",B:"1001",C:"1100",D:"0110"},correct:"A",explanation:"Decimal 10 = 8+2 = binary 1010."},
+      {question:"Which data structure uses LIFO?",options:{A:"Queue",B:"Stack",C:"Linked List",D:"Binary Tree"},correct:"B",explanation:"A Stack follows Last In, First Out ordering."},
+      {question:"What is the purpose of an API?",options:{A:"Store data",B:"Allow software systems to communicate",C:"Design user interfaces",D:"Encrypt network traffic"},correct:"B",explanation:"An API (Application Programming Interface) defines how software components interact."},
+      {question:"What does 'SQL' stand for?",options:{A:"Standard Query Language",B:"Sequential Query Language",C:"Structured Query Language",D:"System Query Language"},correct:"C",explanation:"SQL stands for Structured Query Language."},
+      {question:"Which algorithm has average O(n log n) time complexity?",options:{A:"Bubble Sort",B:"Insertion Sort",C:"Merge Sort",D:"Selection Sort"},correct:"C",explanation:"Merge Sort consistently achieves O(n log n) complexity."},
+      {question:"What does 'OOP' stand for?",options:{A:"Object-Oriented Programming",B:"Online Optimization Protocol",C:"Output-Oriented Processing",D:"Object Output Program"},correct:"A",explanation:"OOP is a paradigm based on bundling data and behavior in objects."},
+      {question:"What is an IP address?",options:{A:"A software identifier",B:"A numerical label for a network device",C:"An encryption key",D:"A type of network cable"},correct:"B",explanation:"An IP address uniquely identifies a device on a network."},
+    ],
+    "Hard": [
+      {question:"What is the time complexity of searching a balanced BST?",options:{A:"O(1)",B:"O(n)",C:"O(log n)",D:"O(n²)"},correct:"C",explanation:"Each comparison in a balanced BST eliminates half the tree — O(log n)."},
+      {question:"What is the CAP theorem?",options:{A:"Consistency, Availability, Partition Tolerance — only 2 guaranteed",B:"Caching, Authentication, Performance",C:"Concurrency, Atomicity, Persistence",D:"Clustering, Access Control, Persistence"},correct:"A",explanation:"A distributed system can only guarantee two of: Consistency, Availability, Partition Tolerance."},
+      {question:"What is a deadlock in operating systems?",options:{A:"A virus freezing resources",B:"Processes waiting for each other's resources indefinitely",C:"Hardware failure locking the CPU",D:"Memory overflow causing a halt"},correct:"B",explanation:"Deadlock is a circular dependency where processes wait forever for resources."},
+      {question:"Key difference between TCP and UDP?",options:{A:"TCP is faster; UDP is more reliable",B:"TCP guarantees delivery; UDP is faster but not guaranteed",C:"UDP is for files; TCP for streaming",D:"No practical difference"},correct:"B",explanation:"TCP guarantees ordered, reliable delivery. UDP is faster but unguaranteed."},
+      {question:"In asymmetric encryption, what encrypts data for a recipient?",options:{A:"Recipient's private key",B:"Sender's private key",C:"Recipient's public key",D:"Shared secret key"},correct:"C",explanation:"Data is encrypted with the recipient's public key, decrypted only with their private key."},
+    ],
+  },
+  "Geography": {
+    "Easy": [
+      {question:"What is the largest continent by area?",options:{A:"Africa",B:"North America",C:"Asia",D:"Europe"},correct:"C",explanation:"Asia covers approximately 44.6 million km²."},
+      {question:"What is the capital of France?",options:{A:"Lyon",B:"Paris",C:"Marseille",D:"Nice"},correct:"B",explanation:"Paris is the capital of France."},
+      {question:"Which is the longest river in the world?",options:{A:"Amazon",B:"Congo",C:"Yangtze",D:"Nile"},correct:"D",explanation:"The Nile stretches approximately 6,650 km."},
+      {question:"On which continent is the Sahara Desert?",options:{A:"Asia",B:"Australia",C:"Africa",D:"South America"},correct:"C",explanation:"The Sahara spans across North Africa."},
+      {question:"What is the smallest country in the world?",options:{A:"Monaco",B:"San Marino",C:"Vatican City",D:"Liechtenstein"},correct:"C",explanation:"Vatican City covers just 0.44 km²."},
+      {question:"Which ocean is the largest?",options:{A:"Atlantic",B:"Indian",C:"Arctic",D:"Pacific"},correct:"D",explanation:"The Pacific Ocean covers about 165 million km²."},
+      {question:"What is the tallest mountain in the world?",options:{A:"K2",B:"Kangchenjunga",C:"Mount Everest",D:"Lhotse"},correct:"C",explanation:"Mount Everest stands at 8,848.86 meters."},
+    ],
+    "Medium": [
+      {question:"What is the capital of Australia?",options:{A:"Sydney",B:"Melbourne",C:"Brisbane",D:"Canberra"},correct:"D",explanation:"Canberra is Australia's capital."},
+      {question:"Through how many countries does the Amazon River flow?",options:{A:"2",B:"3",C:"4",D:"5"},correct:"B",explanation:"The Amazon flows through Peru, Colombia, and Brazil."},
+      {question:"Which country has the most natural lakes?",options:{A:"Russia",B:"United States",C:"Canada",D:"Finland"},correct:"C",explanation:"Canada has over 60% of the world's lakes."},
+      {question:"What is the world's deepest lake?",options:{A:"Lake Superior",B:"Caspian Sea",C:"Lake Baikal",D:"Lake Tanganyika"},correct:"C",explanation:"Lake Baikal in Russia is 1,642 meters deep."},
+      {question:"What is the driest desert on Earth?",options:{A:"Sahara",B:"Arabian",C:"Atacama",D:"Gobi"},correct:"C",explanation:"The Atacama receives less than 1mm of rain per year in some areas."},
+      {question:"Which country contains most of the Amazon rainforest?",options:{A:"Colombia",B:"Venezuela",C:"Peru",D:"Brazil"},correct:"D",explanation:"Brazil contains approximately 60% of the Amazon rainforest."},
+    ],
+    "Hard": [
+      {question:"What is the Mercator Projection known for distorting?",options:{A:"Shape near the equator",B:"Size of landmasses near the poles",C:"Location of the date line",D:"Ocean current directions"},correct:"B",explanation:"The Mercator Projection exaggerates land size near the poles."},
+      {question:"Which country has the most time zones?",options:{A:"Russia",B:"United States",C:"China",D:"France"},correct:"D",explanation:"France spans 12 time zones including overseas territories."},
+      {question:"What is the 'Wallace Line'?",options:{A:"Arctic/Antarctic boundary",B:"Biogeographical boundary separating Asian and Australasian fauna",C:"The international dateline",D:"The equatorial climate boundary"},correct:"B",explanation:"The Wallace Line separates Asian and Australian animal species."},
+      {question:"What is the Ring of Fire?",options:{A:"A volcanic region around the Indian Ocean",B:"A zone of tectonic activity around the Pacific Ocean",C:"A desert belt across Africa and Asia",D:"A series of volcanoes in Europe"},correct:"B",explanation:"The Ring of Fire is a zone of tectonic plates around the Pacific Ocean causing 90% of earthquakes."},
+    ],
+  },
+  "Pop Culture": {
+    "Easy": [
+      {question:"Who sang 'Shake It Off' in 2014?",options:{A:"Katy Perry",B:"Ariana Grande",C:"Taylor Swift",D:"Beyoncé"},correct:"C",explanation:"Shake It Off was released by Taylor Swift from her album 1989."},
+      {question:"What fictional kingdom does Elsa rule in Frozen?",options:{A:"Arendelle",B:"Agrabah",C:"Corona",D:"Monstropolis"},correct:"A",explanation:"Elsa is the queen of Arendelle in Disney's Frozen (2013)."},
+      {question:"Which superhero is known as the 'Man of Steel'?",options:{A:"Batman",B:"Iron Man",C:"Thor",D:"Superman"},correct:"D",explanation:"Superman is nicknamed the Man of Steel."},
+      {question:"What streaming service produces 'Stranger Things'?",options:{A:"HBO Max",B:"Disney+",C:"Netflix",D:"Amazon Prime"},correct:"C",explanation:"Stranger Things is a Netflix original series."},
+      {question:"What is Harry Potter's owl called?",options:{A:"Errol",B:"Pigwidgeon",C:"Hedwig",D:"Fawkes"},correct:"C",explanation:"Hedwig is Harry Potter's loyal snowy owl."},
+      {question:"Which band performed 'Bohemian Rhapsody'?",options:{A:"The Beatles",B:"Led Zeppelin",C:"Pink Floyd",D:"Queen"},correct:"D",explanation:"Bohemian Rhapsody was written by Freddie Mercury and performed by Queen."},
+      {question:"In what year was the first iPhone released?",options:{A:"2005",B:"2006",C:"2007",D:"2008"},correct:"C",explanation:"The original iPhone went on sale June 29, 2007."},
+    ],
+    "Medium": [
+      {question:"Who plays Tony Stark / Iron Man in the MCU?",options:{A:"Chris Evans",B:"Chris Hemsworth",C:"Robert Downey Jr.",D:"Mark Ruffalo"},correct:"C",explanation:"Robert Downey Jr. portrayed Iron Man from 2008 through Endgame (2019)."},
+      {question:"What is the highest-grossing film of all time (unadjusted)?",options:{A:"Avengers: Endgame",B:"Avatar: The Way of Water",C:"Titanic",D:"Avatar (2009)"},correct:"D",explanation:"Avatar (2009) is the highest-grossing film with over $2.9 billion worldwide."},
+      {question:"What video game features Master Chief?",options:{A:"Call of Duty",B:"Halo",C:"Destiny",D:"Gears of War"},correct:"B",explanation:"Master Chief is the protagonist of the Halo franchise."},
+      {question:"Who directed Pulp Fiction (1994)?",options:{A:"Martin Scorsese",B:"David Fincher",C:"Quentin Tarantino",D:"Coen Brothers"},correct:"C",explanation:"Pulp Fiction was written and directed by Quentin Tarantino."},
+      {question:"What is Walter White's alias in Breaking Bad?",options:{A:"The Cook",B:"Heisenberg",C:"Mr. White",D:"Scarface"},correct:"B",explanation:"Walter White adopts the alias 'Heisenberg'."},
+      {question:"Who created the 'Campbell's Soup Cans' artwork?",options:{A:"Roy Lichtenstein",B:"Jasper Johns",C:"Andy Warhol",D:"Jean-Michel Basquiat"},correct:"C",explanation:"Andy Warhol created the Campbell's Soup Cans in 1962."},
+    ],
+    "Hard": [
+      {question:"What year did the first Star Wars film release?",options:{A:"1975",B:"1977",C:"1979",D:"1981"},correct:"B",explanation:"Star Wars: A New Hope was released on May 25, 1977."},
+      {question:"Who wrote the novel that 'The Godfather' (1972) was based on?",options:{A:"Francis Ford Coppola",B:"Mario Puzo",C:"Robert De Niro",D:"Al Pacino"},correct:"B",explanation:"Mario Puzo wrote the 1969 novel and co-wrote the screenplay."},
+      {question:"What fictional town is the setting of Twin Peaks?",options:{A:"Twin Peaks",B:"Hawkins",C:"Castle Rock",D:"Derry"},correct:"A",explanation:"The show is set in and named after the fictional Twin Peaks, Washington."},
+      {question:"What film won the first Academy Award for Best Picture in 1929?",options:{A:"It Happened One Night",B:"Wings",C:"All Quiet on the Western Front",D:"The Artist"},correct:"B",explanation:"Wings (1927) won the first Academy Award for Outstanding Picture at the 1929 ceremony."},
+    ],
+  },
+  "Mathematics": {
+    "Easy": [
+      {question:"What is the value of π (pi) approximately?",options:{A:"2.14",B:"3.14",C:"4.14",D:"1.41"},correct:"B",explanation:"Pi (π) is approximately 3.14159."},
+      {question:"What is 15% of 200?",options:{A:"25",B:"30",C:"35",D:"40"},correct:"B",explanation:"15% of 200 = 0.15 × 200 = 30."},
+      {question:"What is the square root of 144?",options:{A:"11",B:"12",C:"13",D:"14"},correct:"B",explanation:"12 × 12 = 144."},
+      {question:"How many degrees are in a right angle?",options:{A:"45°",B:"60°",C:"90°",D:"180°"},correct:"C",explanation:"A right angle measures 90 degrees."},
+      {question:"What is 2 to the power of 8?",options:{A:"128",B:"256",C:"512",D:"64"},correct:"B",explanation:"2⁸ = 256."},
+      {question:"What is the sum of angles in a triangle?",options:{A:"90°",B:"180°",C:"270°",D:"360°"},correct:"B",explanation:"The interior angles of any triangle sum to 180 degrees."},
+      {question:"What is 7 × 8?",options:{A:"54",B:"56",C:"58",D:"62"},correct:"B",explanation:"7 × 8 = 56."},
+    ],
+    "Medium": [
+      {question:"What is the derivative of f(x) = x³?",options:{A:"x²",B:"3x²",C:"3x",D:"x⁴/4"},correct:"B",explanation:"Using the power rule: d/dx(x³) = 3x²."},
+      {question:"What is the Pythagorean theorem?",options:{A:"a + b = c",B:"a² + b² = c²",C:"a² - b² = c²",D:"2a + 2b = c"},correct:"B",explanation:"In a right triangle: a² + b² = c²."},
+      {question:"Probability of rolling a 6 twice in a row?",options:{A:"1/6",B:"1/12",C:"1/36",D:"1/18"},correct:"C",explanation:"P(6 twice) = 1/6 × 1/6 = 1/36."},
+      {question:"What is the formula for the area of a circle?",options:{A:"2πr",B:"πr²",C:"πd",D:"2πr²"},correct:"B",explanation:"Area = πr²."},
+      {question:"What is log₁₀(1000)?",options:{A:"2",B:"3",C:"4",D:"10"},correct:"B",explanation:"log₁₀(1000) = 3 because 10³ = 1000."},
+      {question:"What is 0! (zero factorial)?",options:{A:"0",B:"Undefined",C:"1",D:"Infinity"},correct:"C",explanation:"By mathematical convention, 0! = 1."},
+      {question:"What is the compound interest formula?",options:{A:"A = P(1 + r)t",B:"A = P(1 + r/n)^(nt)",C:"A = Prt",D:"A = P + rt"},correct:"B",explanation:"Compound interest: A = P(1 + r/n)^(nt)."},
+    ],
+    "Hard": [
+      {question:"What is Euler's Identity?",options:{A:"e^iπ + 1 = 0",B:"e^π = -1",C:"i² = 1",D:"π + e = 0"},correct:"A",explanation:"Euler's Identity e^(iπ) + 1 = 0 connects five fundamental mathematical constants."},
+      {question:"Limit of sin(x)/x as x approaches 0?",options:{A:"0",B:"Undefined",C:"∞",D:"1"},correct:"D",explanation:"The limit of sin(x)/x as x→0 = 1."},
+      {question:"Which is a prime number?",options:{A:"91",B:"97",C:"99",D:"87"},correct:"B",explanation:"97 is prime. 91=7×13, 99=9×11, 87=3×29."},
+      {question:"Sum of the infinite series 1 + 1/2 + 1/4 + 1/8 + ...?",options:{A:"1.5",B:"1.75",C:"2",D:"Diverges"},correct:"C",explanation:"Sum = a/(1-r) = 1/(1-0.5) = 2."},
+      {question:"What does the 'P vs NP' problem ask?",options:{A:"Whether prime numbers are infinite",B:"Whether every verifiable problem can also be quickly solved",C:"Whether parallel computing solves all problems in polynomial time",D:"Whether quantum computers outperform classical ones"},correct:"B",explanation:"P vs NP asks if every easily verifiable problem is also easily solvable."},
+      {question:"What is the Fibonacci sequence rule?",options:{A:"Each number is the product of the two before it",B:"Each number is the sum of the two preceding numbers",C:"Each number doubles the previous",D:"Each number is prime"},correct:"B",explanation:"Fibonacci: each number = sum of the two before it. (1, 1, 2, 3, 5, 8...)"},
+    ],
+  },
+};
+
+// Local API — replaces PHP fetch
+function localAPI(category, difficulty, count) {
+  if (!category || !difficulty) {
+    return { categories: Object.keys(QUESTION_BANK), difficulties: ["Easy","Medium","Hard"] };
+  }
+  const pool = (QUESTION_BANK[category]?.[difficulty] || []).slice();
+  // Shuffle
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const selected = pool.slice(0, Math.min(count, pool.length)).map((q, i) => ({...q, id: i+1}));
+  return { category, difficulty, count: selected.length, questions: selected };
+}
+
+const T30=30,T8=8,C132=132,C427=427;
+const PC=['#00d4ff','#7c3aed','#00ff88','#ff00d4','#ffc300','#ff3860'];
+const LVLS=[
+  {min:0,title:'Rookie',emoji:'🌱'},{min:500,title:'Challenger',emoji:'⚡'},
+  {min:1500,title:'Expert',emoji:'🔥'},{min:3500,title:'Master',emoji:'💎'},
+  {min:7000,title:'Legend',emoji:'🏆'},{min:15000,title:'Mythic',emoji:'👑'},
+  {min:30000,title:'God-Tier',emoji:'🌌'},
+];
+const BPTS={Easy:100,Medium:220,Hard:400};
+const ALL_ACH=[
+  {id:'first',icon:'🩸',name:'First Blood',req:'Complete first quiz'},
+  {id:'perfect',icon:'🎯',name:'Perfect Score',req:'100% accuracy'},
+  {id:'speed',icon:'⚡',name:'Speed Demon',req:'Avg time under 6s'},
+  {id:'str5',icon:'🔥',name:'On Fire',req:'5-question streak'},
+  {id:'str10',icon:'🌟',name:'Unstoppable',req:'10-question streak'},
+  {id:'hard',icon:'💪',name:'Hard Hero',req:'70%+ on Hard mode'},
+  {id:'combo3',icon:'✨',name:'Combo Master',req:'Reach x3 multiplier'},
+  {id:'vet',icon:'🎖️',name:'Veteran',req:'Play 10 games'},
+  {id:'cent',icon:'💯',name:'Centurion',req:'100 total correct'},
+  {id:'studious',icon:'📚',name:'The Scholar',req:'Complete a Study session'},
+  {id:'sd',icon:'💀',name:'Death Defier',req:'Win Sudden Death'},
+  {id:'blitz',icon:'🏎️',name:'Blitz Champ',req:'Win Speed Blitz'},
+];
+const ANALOGIES={"Science": {"Easy": ["Like a recipe for life \u2014 two H's and an O", "Like counting fingers on both hands minus two", "Like a factory that turns sunlight into food", "Like the lamp that lights up our solar neighborhood", "Like the toughest gem on a hardness ruler", "Like the engine that keeps the body's fuel moving", "Like the temperature where liquid becomes solid rock", "Like an invisible rope that keeps your feet on the ground", "Like the smallest LEGO brick that makes all living things", "Like the rusty-colored neighbor fourth from the sun"], "Medium": ["Like the universe's speed limit \u2014 nothing goes faster", "Like the address number of carbon on the periodic table", "Like the brain of the cell \u2014 holds all the instructions", "Like a recipe: force is what you get when mass meets push", "Like invisible handshakes that hold water molecules together", "Like a planet wearing the most rings at a party", "Like the cell's battery charger \u2014 produces all the energy", "Like the air you breathe \u2014 makes up nearly 4 out of 5 breaths", "Like the alphabet of life \u2014 four letters making every living thing", "Like a scale for measuring how sour or bitter something tastes"], "Hard": ["Like trying to photograph a moving target \u2014 the more you focus on where it is, the less you know how fast it moves", "Like a clock that loses exactly half its ticks every 5,730 years", "Like the neutral referee in an atom \u2014 carries no side", "Like a cosmic magnifying glass made of gravity bending starlight", "Like an invisible superhero that passes through walls \u2014 most powerful radiation", "Like a bouncer rule for particles \u2014 no two identical ones allowed at the same door"]}, "History": {"Easy": ["Like the year a war that shook the whole world finally went silent", "Like the first captain to steer the ship called America", "Like the city where ancient athletes first competed for laurel crowns", "Like the queen who charmed two of Rome's greatest leaders", "Like the wall that split a city in two like a concrete scar", "Like the artist who gave the Mona Lisa her famous smile", "Like the sailor who accidentally found a new world looking for spices", "Like the builders who stacked massive stone triangles in the desert"], "Medium": ["Like the empire so big the sun never had time to set on it", "Like the ship so grand they said nothing could sink it \u2014 until it did", "Like the revolutionary who turned an island nation communist", "Like the metal ball that beeped from space and started a space race", "Like the document a reluctant king signed that gave power to the people", "Like the mountain city the Inca built so high in the clouds", "Like the modernization that turned samurai into businessmen overnight"], "Hard": ["Like a religious family feud that dragged all of Europe into a 30-year brawl", "Like the ancient general whose book on strategy is still read by CEOs today", "Like a party of powerful men who redrew Europe's map after a French emperor fell", "Like the secret handshake between Britain and France to divide the Middle East", "Like the last ruler of a dynasty that had reigned for three centuries before everything collapsed"]}, "Technology": {"Easy": ["Like the brain of a computer \u2014 processes everything", "Like the company that put a bitten fruit on millions of phones", "Like the skeleton of every webpage you visit", "Like the whiteboard in your computer \u2014 temporary but fast", "Like the paintbrush that gives color and style to web pages", "Like a street address but for websites", "Like an invisible bridge connecting your device to the internet", "Like the language that makes web pages come alive and respond"], "Medium": ["Like translating the number 10 into just two symbols \u2014 ones and zeros", "Like a stack of plates \u2014 last one placed is first one taken", "Like a waiter between two kitchens \u2014 lets software talk to software", "Like a library system for structured data with a very organized query language", "Like sorting a deck of cards by splitting it in half repeatedly", "Like building with objects instead of just instructions \u2014 a programming philosophy", "Like a zip code for your device on the internet"], "Hard": ["Like a librarian who can find any book in O(log n) steps by always splitting the shelves in half", "Like a theorem that says you can only pick two out of three promises in a distributed system", "Like two people holding the same door handle \u2014 neither can let go", "Like choosing between a guaranteed letter by mail versus a fast but possibly lost text message", "Like a lockbox that anyone can put a message in, but only the recipient has the key"]}, "Geography": {"Easy": ["Like the largest puzzle piece on the world map", "Like the city of love and croissants \u2014 capital of France", "Like the longest river that has been flowing through Africa since ancient times", "Like a massive sandy ocean covering the top of Africa", "Like a dot on the map so tiny it makes Monaco look average", "Like the biggest blue blanket covering the Earth", "Like the roof of the world standing taller than anything else"], "Medium": ["Like the city that is the capital but not the most famous city in Australia", "Like the river with the most countries on its passport", "Like the country that collected lakes the way others collect stamps", "Like a lake so deep it could swallow skyscrapers and still have room", "Like a desert where even cacti struggle to find a drink", "Like the country that owns most of the world's green lungs"], "Hard": ["Like a map that tells the truth about shapes but lies about size near the poles", "Like the country that borrowed time zones from every corner of the globe through its overseas territories", "Like an invisible fence that stops Asian animals from crossing into Australian ones", "Like a ring of volcanoes surrounding the Pacific like a fiery necklace"]}, "Pop Culture": {"Easy": ["Like the singer who told everyone to just shake off the criticism", "Like the icy kingdom ruled by a princess with freezing powers", "Like the hero who wears a cape and is stronger than a locomotive", "Like the streaming giant that made binge-watching a lifestyle", "Like the snowy feathered companion who delivered Harry Potter's mail", "Like the band whose lead singer wore flamboyant outfits and hit impossible high notes", "Like the year a glass rectangle changed how everyone used a phone"], "Medium": ["Like the actor who played a billionaire in an iron suit across more than 10 films", "Like the film that earned more money than any other at the box office globally", "Like the video game soldier fighting alien enemies with a futuristic rifle", "Like the director who made criminals look poetic while eating burgers", "Like the chemistry teacher who cooked more than just lessons", "Like the artist who turned soup cans into museum exhibits"], "Hard": ["Like the film that launched a franchise about a galaxy far, far away in the late 70s", "Like the author who turned a mob story into one of cinema's greatest scripts", "Like the TV show named after the fictional logging town where the owls are not what they seem", "Like the very first film to be handed an Oscar statuette for best picture at Hollywood's first ceremony"]}, "Mathematics": {"Easy": ["Like the ratio of a circle's journey around itself to its width", "Like finding what 15 coins out of every 100 add up to from 200", "Like asking: what number times itself gives you 144?", "Like the corner angle of a perfect square", "Like asking how many times you can double 1 before you reach 256", "Like the total degrees in a triangle \u2014 always the same no matter the shape", "Like the product of a lucky number and a small cube"], "Medium": ["Like finding the slope of x cubed at any point \u2014 three times the square", "Like the rule that says the two shorter sides of a right triangle explain the longest one", "Like rolling a die twice and asking for the exact same rare face both times", "Like calculating the space inside a circle using its reach from center to edge", "Like asking: what power of 10 gives you a thousand?", "Like the factorial that breaks all the rules by equaling one instead of zero", "Like the formula for money that grows on itself over time"], "Hard": ["Like the equation that marries the five most important numbers in all of mathematics in one line", "Like asking what value a fraction approaches when its bottom shrinks to nothing \u2014 for a wiggly function", "Like the odd one out in a group of numbers that all have secret divisors", "Like the sum of an infinite staircase where each step is half the previous one", "Like the million-dollar unsolved puzzle asking if quick verification always means quick solution", "Like the sequence where every step forward adds the two steps behind it"]}};
+const CAT_EMOJIS={'Science':'🔬','History':'📜','Technology':'💻','Geography':'🌍','Pop Culture':'🎬','Mathematics':'📐'};
+createApp({
+  setup(){
+    const ls=localStorage;
+    const totXP=ref(parseInt(ls.getItem('qf_xp')||'0'));
+    const lb=ref(JSON.parse(ls.getItem('qf_lb')||'[]'));
+    const prof=ref(JSON.parse(ls.getItem('qf_prof')||'null'));
+    const gPlayed=ref(parseInt(ls.getItem('qf_gp')||'0'));
+    const atBS=ref(parseInt(ls.getItem('qf_bs')||'0'));
+    const totCorr=ref(parseInt(ls.getItem('qf_tc')||'0'));
+    const perfG=ref(parseInt(ls.getItem('qf_pg')||'0'));
+    const fAvg=ref(parseFloat(ls.getItem('qf_fa')||'99'));
+    const uAch=ref(JSON.parse(ls.getItem('qf_ach')||'[]'));
+    const allAccs=ref(JSON.parse(ls.getItem('qf_accs')||'[]'));
+    const bScore=ref(parseInt(ls.getItem('qf_best')||'0'));
+    const studyProgressStore=ref(JSON.parse(ls.getItem('qf_study')||'{}'));
+    const allAch=ALL_ACH;
+    const oAcc=computed(()=>allAccs.value.length?Math.round(allAccs.value.reduce((a,b)=>a+b,0)/allAccs.value.length):0);
+    function save(){
+      ls.setItem('qf_xp',totXP.value);ls.setItem('qf_lb',JSON.stringify(lb.value));
+      ls.setItem('qf_prof',JSON.stringify(prof.value));ls.setItem('qf_gp',gPlayed.value);
+      ls.setItem('qf_bs',atBS.value);ls.setItem('qf_tc',totCorr.value);
+      ls.setItem('qf_pg',perfG.value);ls.setItem('qf_fa',fAvg.value);
+      ls.setItem('qf_ach',JSON.stringify(uAch.value));ls.setItem('qf_accs',JSON.stringify(allAccs.value));
+      ls.setItem('qf_best',bScore.value);ls.setItem('qf_study',JSON.stringify(studyProgressStore.value));
+    }
+    const pLv=computed(()=>{for(let i=LVLS.length-1;i>=0;i--)if(totXP.value>=LVLS[i].min)return i+1;return 1;});
+    const lvData=computed(()=>LVLS[Math.min(pLv.value-1,LVLS.length-1)]);
+    const xpPct=computed(()=>{const c=LVLS[Math.min(pLv.value-1,LVLS.length-1)]?.min||0;const n=LVLS[Math.min(pLv.value,LVLS.length-1)]?.min||c+1000;return Math.min(((totXP.value-c)/(n-c))*100,100);});
+    const scr=ref('splash');
+    const avatars=['👾','🤖','🦊','🐉','⚡','🔥','💎','🌟','🎯','🦁'];
+    const tmpAv=ref('👾'),tmpNm=ref('');
+    function saveProf(){prof.value={name:tmpNm.value.trim(),avatar:tmpAv.value};ls.setItem('qf_prof',JSON.stringify(prof.value));scr.value='landing';}
+    const ptab=ref('play'),selCat=ref(null),selDiff=ref(null),selMode=ref('classic'),selCnt=ref(10);
+    const cats=[
+      {v:'Science',icon:'🔬',label:'Science',color:'#00d4ff',glow:'rgba(0,212,255,.15)'},
+      {v:'History',icon:'📜',label:'History',color:'#ffc300',glow:'rgba(255,195,0,.15)'},
+      {v:'Technology',icon:'💻',label:'Technology',color:'#00ff88',glow:'rgba(0,255,136,.15)'},
+      {v:'Geography',icon:'🌍',label:'Geography',color:'#ff6b35',glow:'rgba(255,107,53,.15)'},
+      {v:'Pop Culture',icon:'🎬',label:'Pop Culture',color:'#ff00d4',glow:'rgba(255,0,212,.15)'},
+      {v:'Mathematics',icon:'📐',label:'Mathematics',color:'#7c3aed',glow:'rgba(124,58,237,.15)'},
+    ];
+    const diffs=[{v:'Easy',label:'★ Easy'},{v:'Medium',label:'★★ Medium'},{v:'Hard',label:'★★★ Hard'}];
+    const modes=[
+      {id:'classic',icon:'🎮',name:'Classic',desc:'30s timer + 5 lifelines',badge:'Standard',color:'#00d4ff'},
+      {id:'blitz',icon:'🏎️',name:'Speed Blitz',desc:'8 seconds per question!',badge:'×3 Points',color:'#ff3860'},
+      {id:'sudden',icon:'💀',name:'Sudden Death',desc:'One wrong = game over!',badge:'No Mistakes',color:'#ff6b35'},
+      {id:'zen',icon:'🧘',name:'Zen Mode',desc:'No timer, just learn.',badge:'Relaxed',color:'#00ff88'},
+    ];
+    const canStart=computed(()=>selCat.value&&selDiff.value);
+    const mLbl=computed(()=>modes.find(m=>m.id===selMode.value)?.name.toUpperCase()||'QUIZ');
+    const catHint=computed(()=>selCat.value?'Playing: '+selCat.value:'Pick a topic');
+    const diffHint=computed(()=>({Easy:'×1 base pts',Medium:'×2 base pts',Hard:'×4 base pts'})[selDiff.value]||'Choose wisely');
+    const loadMsg=ref('LOADING...');const loadSub=ref('');
+    // STUDY STATE
+    const studyCat=ref(null),studyDiff=ref(null);
+    const studyCards=ref([]),studyIdx=ref(0),cardFlipped=ref(false);
+    const studyRatings=ref({easy:0,medium:0,hard:0});
+    const studyProgress=computed(()=>{const p={};cats.forEach(c=>{const key=c.v+(studyDiff.value||'Easy');const done=studyProgressStore.value[key]||0;const total=10;p[c.v]=Math.min((done/total)*100,100);});return p;});
+    async function startStudy(){
+      scr.value='loading';loadMsg.value='PREPARING CARDS';loadSub.value=studyCat.value+' · '+studyDiff.value;
+      try{
+        const data=localAPI(studyCat.value, studyDiff.value, 10);
+        if(data.error)throw new Error(data.error);
+        const anArr=ANALOGIES[studyCat.value]?.[studyDiff.value]||[];
+        studyCards.value=data.questions.map((q,i)=>({
+          ...q,
+          analogy:anArr[i%anArr.length]||'Think about this concept carefully...',
+          correctText:q.options[q.correct],
+          emoji:CAT_EMOJIS[studyCat.value]||'💡',
+        }));
+        studyIdx.value=0;cardFlipped.value=false;studyRatings.value={easy:0,medium:0,hard:0};
+        scr.value='reviewer';
+      }catch(e){showT('Could not load — is Apache running?');scr.value='study-home';}
+    }
+    function flipCard(){cardFlipped.value=!cardFlipped.value;}
+    function rateCard(r){
+      studyRatings.value[r]++;
+      if(studyIdx.value<studyCards.value.length-1){setTimeout(()=>{studyIdx.value++;cardFlipped.value=false;},300);}
+      else{
+        const key=studyCat.value+(studyDiff.value||'Easy');
+        studyProgressStore.value[key]=(studyProgressStore.value[key]||0)+1;
+        save();unlockA('studious');scr.value='study-done';
+      }
+    }
+    function nextCard(){if(studyIdx.value<studyCards.value.length-1){studyIdx.value++;cardFlipped.value=false;}}
+    function prevCard(){if(studyIdx.value>0){studyIdx.value--;cardFlipped.value=false;}}
+    function restartStudy(){studyIdx.value=0;cardFlipped.value=false;studyRatings.value={easy:0,medium:0,hard:0};scr.value='reviewer';}
+    function goPlayFromStudy(){selCat.value=studyCat.value;selDiff.value=studyDiff.value;selMode.value='classic';selCnt.value=10;scr.value='play-home';ptab.value='play';}
+    // QUIZ STATE
+    const qs=ref([]),qIdx=ref(0),pts2=ref(0),streak=ref(0),bestStr=ref(0),mult=ref(1);
+    const ansd=ref(false),selLtr=ref(null),isCor=ref(false),isTout=ref(false),lastPts=ref(0);
+    const timings=ref([]),pAns=ref([]),elim=ref([]),hintLtr=ref(null),sdStr=ref(0);
+    const uLL=ref({fifty:false,hint:false,analogy:false,time:false,skip:false}),aRfs=ref({});
+    const showAnalogy=ref(false),currentAnalogy=ref('');
+    const curQ=computed(()=>qs.value[qIdx.value]);
+    const progPct=computed(()=>qs.value.length?((qIdx.value+1)/qs.value.length)*100:0);
+    const corrCnt=computed(()=>pAns.value.filter((a,i)=>a===qs.value[i]?.correct).length);
+    const tLeft=ref(T30),tMax=ref(T30),tRef=ref(null),tSt=ref(0);
+    const tOff=computed(()=>C132*(1-tLeft.value/tMax.value));
+    const tCls=computed(()=>tLeft.value<=5?'crit':tLeft.value<=12?'warn':'');
+    const tClr=computed(()=>tLeft.value<=5?'var(--red)':tLeft.value<=12?'var(--gold)':'var(--text)');
+    function startT(max){clearInterval(tRef.value);tMax.value=max||T30;tLeft.value=tMax.value;tSt.value=Date.now();tRef.value=setInterval(()=>{tLeft.value--;if(tLeft.value<=0){clearInterval(tRef.value);if(!ansd.value)handleTO();}},1000);}
+    function stopT(){clearInterval(tRef.value);}
+    const fbIc=computed(()=>isTout.value?'⏱️':isCor.value?streak.value>=7?'🌟':streak.value>=5?'🔥':'✅':'❌');
+    const fbTt=computed(()=>{if(isTout.value)return"TIME'S UP!";if(isCor.value){if(streak.value>=7)return'🌟 LEGENDARY! '+streak.value+'x STREAK!';if(streak.value>=5)return'🔥 BLAZING! '+streak.value+'x STREAK!';if(streak.value>=3)return'⚡ '+streak.value+'x STREAK!';return'CORRECT!';}return'WRONG — Correct: '+(curQ.value?.correct);});
+    const fbCl=computed(()=>isTout.value?'t':isCor.value?streak.value>=5?'s':'c':'w');
+    function getAC(l){if(elim.value.includes(l))return'elim';if(!ansd.value)return l===hintLtr.value?'hinted':'';if(l===curQ.value?.correct)return'correct';if(l===selLtr.value&&!isCor.value)return'wrong';return'';}
+    const fps=ref([]),prts=ref([]),cfs=ref([]),flash=ref(null);
+    let fpI=0,pI=0,cfI=0;
+    function spFP(t,x,y,cls='pts'){const id=fpI++;fps.value.push({id,t,x,y,cls});setTimeout(()=>{fps.value=fps.value.filter(f=>f.id!==id);},1000);}
+    function spPT(x,y){for(let i=0;i<12;i++){const id=pI++;const a=(Math.PI*2*i)/12+Math.random()*.3;const d=50+Math.random()*60;prts.value.push({id,x:x-3,y:y-3,c:PC[Math.floor(Math.random()*PC.length)],e:'translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px)'});setTimeout(()=>{prts.value=prts.value.filter(p=>p.id!==id);},800);}}
+    function doFlash(c){flash.value=c;setTimeout(()=>flash.value=null,400);}
+    function spCF(){const cs=['#00d4ff','#7c3aed','#00ff88','#ffc300','#ff00d4','#ff3860'];for(let i=0;i<50;i++){const id=cfI++;const c=cs[Math.floor(Math.random()*cs.length)];const x=Math.random()*window.innerWidth;const dx=-100+Math.random()*200;const dur=1.5+Math.random()*1.5;const dl=Math.random()*.8;cfs.value.push({id,s:{left:x+'px',top:'-20px',background:c,'--dur':dur+'s','--dl':dl+'s','--dx':dx+'px','--rot':(360+Math.random()*720)+'deg'}});setTimeout(()=>{cfs.value=cfs.value.filter(c2=>c2.id!==id);},(dur+dl)*1000+500);}}
+    let actx=null;
+    function snd(t){try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const tm=actx.currentTime;const cfgs={correct:{type:'sine',f:[523,659,784],ti:[0,.1,.2],v:.2,d:.4},wrong:{type:'sawtooth',f:[200,150],ti:[0,.15],v:.15,d:.3},streak:{type:'sine',f:[523,659,784,1047],ti:[0,.07,.14,.21],v:.25,d:.5},legend:{type:'sine',f:[523,659,784,1047,1319],ti:[0,.06,.12,.18,.24],v:.3,d:.6},ll:{type:'sine',f:[880,1100,1320],ti:[0,.08,.16],v:.18,d:.35},to:{type:'sawtooth',f:[300,200,150],ti:[0,.1,.2],v:.15,d:.35},fin:{type:'sine',f:[523,587,659,698,784,880],ti:[0,.1,.2,.3,.4,.5],v:.2,d:.8},flip:{type:'sine',f:[440,550],ti:[0,.08],v:.1,d:.2}};const c2=cfgs[t]||cfgs.correct;o.type=c2.type;c2.f.forEach((f,i)=>o.frequency.setValueAtTime(f,tm+c2.ti[i]));g.gain.setValueAtTime(c2.v,tm);g.gain.exponentialRampToValueAtTime(.001,tm+c2.d);o.start(tm);o.stop(tm+c2.d);}catch(e){}}
+    const toast=ref('');let toastT=null;
+    function showT(m){toast.value=m;clearTimeout(toastT);toastT=setTimeout(()=>toast.value='',3500);}
+    function unlockA(id){if(uAch.value.includes(id))return;uAch.value.push(id);const a=ALL_ACH.find(x=>x.id===id);if(a)showT('🎖️ Achievement: '+a.name);}
+    async function startQuiz(){
+      if(!canStart.value)return;scr.value='loading';loadMsg.value='FORGING QUIZ';loadSub.value=selCat.value+' · '+selDiff.value+' · '+mLbl.value;
+      try{
+        const cnt=selMode.value==='blitz'||selMode.value==='zen'?10:selMode.value==='sudden'?10:selCnt.value;
+        const data=localAPI(selCat.value, selDiff.value, cnt);
+        if(data.error)throw new Error(data.error);
+        qs.value=data.questions;qIdx.value=0;pts2.value=0;streak.value=0;bestStr.value=0;mult.value=1;
+        timings.value=[];pAns.value=[];ansd.value=false;elim.value=[];hintLtr.value=null;sdStr.value=0;
+        uLL.value={fifty:false,hint:false,analogy:false,time:false,skip:false};tMax.value=T30;lastPts.value=0;ringOff.value=C427;showAnalogy.value=false;currentAnalogy.value='';
+        scr.value='quiz';await nextTick();
+        if(selMode.value!=='zen')startT(selMode.value==='blitz'?T8:T30);
+      }catch(e){showT('Could not load questions — is Apache running?');scr.value='play-home';}
+    }
+    function doAns(l){
+      if(ansd.value||elim.value.includes(l))return;stopT();showAnalogy.value=false;
+      const el2=(Date.now()-tSt.value)/1000;timings.value.push(Math.min(el2,T30));
+      pAns.value[qIdx.value]=l;selLtr.value=l;isCor.value=l===curQ.value?.correct;isTout.value=false;ansd.value=true;
+      if(isCor.value){
+        streak.value++;if(streak.value>bestStr.value)bestStr.value=streak.value;
+        mult.value=streak.value>=7?4:streak.value>=5?3:streak.value>=3?2:1;
+        const mm={classic:1,blitz:3,sudden:2,zen:.5}[selMode.value]||1;
+        const base=BPTS[selDiff.value]||100;
+        const tb=selMode.value!=='zen'?Math.ceil((tLeft.value/tMax.value)*base*.5):0;
+        const earned=Math.round((base+tb)*mult.value*mm);
+        lastPts.value=earned;pts2.value+=earned;
+        const btn=aRfs.value[l];if(btn){const r=btn.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;spPT(cx,cy);spFP(mult.value>1?'+'+earned+' x'+mult.value:'+'+earned,cx-30,cy-20,mult.value>1?'combo':'pts');if(streak.value>=5)spFP('🔥 '+streak.value+'x STREAK!',cx-60,cy-60,'streak');}
+        doFlash('rgba(0,230,118,.07)');if(streak.value>=7)snd('legend');else if(streak.value>=3)snd('streak');else snd('correct');
+      }else{
+        if(selMode.value==='sudden'){snd('wrong');setTimeout(()=>{scr.value='gameover';},600);return;}
+        streak.value=0;mult.value=1;lastPts.value=0;doFlash('rgba(255,56,96,.06)');snd('wrong');
+      }
+    }
+    function handleTO(){timings.value.push(T30);pAns.value[qIdx.value]=null;selLtr.value=null;isCor.value=false;isTout.value=true;ansd.value=true;streak.value=0;mult.value=1;lastPts.value=0;snd('to');}
+    function doFifty(){if(uLL.value.fifty||ansd.value)return;uLL.value.fifty=true;const w=Object.keys(curQ.value.options).filter(l=>l!==curQ.value.correct);elim.value=w.sort(()=>Math.random()-.5).slice(0,2);doFlash('rgba(0,212,255,.08)');snd('ll');showT('✂️ 50/50 activated!');}
+    function doHint(){if(uLL.value.hint||ansd.value)return;uLL.value.hint=true;const c=curQ.value.correct;const w=Object.keys(curQ.value.options).filter(l=>l!==c&&!elim.value.includes(l));if(w.length>1)elim.value=[...elim.value,w[Math.floor(Math.random()*w.length)]];hintLtr.value=c;doFlash('rgba(255,195,0,.06)');snd('ll');showT('💡 Hint activated!');}
+    function doAnalogy(){
+      if(uLL.value.analogy||ansd.value)return;uLL.value.analogy=true;
+      const anArr=ANALOGIES[selCat.value]?.[selDiff.value]||[];
+      currentAnalogy.value=anArr[qIdx.value%anArr.length]||'Think about what this concept reminds you of in everyday life...';
+      showAnalogy.value=true;doFlash('rgba(124,58,237,.07)');snd('ll');showT('🧠 Analogy clue revealed!');
+    }
+    function doXTime(){if(uLL.value.time||ansd.value)return;uLL.value.time=true;tLeft.value=Math.min(tLeft.value+15,T30+15);tMax.value=Math.max(tMax.value,tLeft.value);doFlash('rgba(0,212,255,.08)');snd('ll');showT('⏳ +15 seconds!');}
+    function doSkip(){if(uLL.value.skip||ansd.value)return;uLL.value.skip=true;stopT();pAns.value[qIdx.value]='SKIP';timings.value.push(0);isCor.value=false;isTout.value=false;selLtr.value=null;ansd.value=true;streak.value=0;mult.value=1;lastPts.value=0;showAnalogy.value=false;doFlash('rgba(124,58,237,.08)');snd('ll');}
+    function doNext(){if(qIdx.value+1>=qs.value.length){doFinish();return;}qIdx.value++;ansd.value=false;selLtr.value=null;isCor.value=false;isTout.value=false;elim.value=[];hintLtr.value=null;tMax.value=T30;showAnalogy.value=false;if(selMode.value!=='zen')startT(selMode.value==='blitz'?T8:T30);}
+    const ringOff=ref(C427),rTab=ref('review'),sXP=ref(0),lvUpMsg=ref('');
+    const resAcc=computed(()=>qs.value.length?Math.round((corrCnt.value/qs.value.length)*100):0);
+    const resAT=computed(()=>{const t=timings.value.filter(x=>x>0);return t.length?Math.round(t.reduce((a,b)=>a+b,0)/t.length):0;});
+    const resTr=computed(()=>{const r=corrCnt.value/Math.max(qs.value.length,1);return r===1?'🏆':r>=.8?'🥇':r>=.6?'🥈':r>=.4?'🥉':'💡';});
+    const resTl=computed(()=>{const r=corrCnt.value/Math.max(qs.value.length,1);return r===1?'PERFECT!':r>=.8?'EXCELLENT!':r>=.6?'GREAT JOB!':r>=.4?'GOOD EFFORT!':'KEEP GOING!';});
+    const resTlC=computed(()=>{const r=corrCnt.value/Math.max(qs.value.length,1);return r===1?'var(--gold)':r>=.8?'var(--green)':r>=.5?'var(--accent)':'var(--muted)';});
+    const resMg=computed(()=>{const r=corrCnt.value/Math.max(qs.value.length,1);return r===1?'Absolutely flawless. Pure domination!':r>=.8?'Outstanding! You clearly mastered this topic.':r>=.6?'Great work! A bit more practice and you will be perfect.':r>=.4?'Keep practicing - you are improving every game!':'Every attempt makes you stronger. Do not stop!';});
+    const eBadges=computed(()=>{const b=[];if(corrCnt.value===qs.value.length)b.push('🎯 Perfect Score');if(bestStr.value>=10)b.push('🌟 Legendary Streak');if(bestStr.value>=5)b.push('🔥 On Fire');if(resAT.value>0&&resAT.value<=6)b.push('⚡ Speed Demon');if(selDiff.value==='Hard'&&resAcc.value>=70)b.push('💪 Hard Mode Hero');if(mult.value>=3)b.push('✨ Combo Master');if(selMode.value==='sudden')b.push('💀 Sudden Death Survivor');if(selMode.value==='blitz')b.push('🏎️ Blitz Champion');return b;});
+    function doFinish(){
+      stopT();rTab.value='review';
+      const b=Math.round(pts2.value*.1);const ab=Math.round(resAcc.value*3);const sb=bestStr.value*60;const mb={classic:0,blitz:200,sudden:300,zen:0}[selMode.value]||0;
+      sXP.value=b+ab+sb+mb;const prevLv=pLv.value;totXP.value+=sXP.value;
+      gPlayed.value++;totCorr.value+=corrCnt.value;if(bestStr.value>atBS.value)atBS.value=bestStr.value;
+      if(corrCnt.value===qs.value.length)perfG.value++;if(resAT.value>0&&resAT.value<fAvg.value)fAvg.value=resAT.value;
+      if(pts2.value>bScore.value)bScore.value=pts2.value;allAccs.value=[...allAccs.value,resAcc.value].slice(-50);
+      if(gPlayed.value===1)unlockA('first');if(corrCnt.value===qs.value.length)unlockA('perfect');
+      if(resAT.value>0&&resAT.value<=6)unlockA('speed');if(bestStr.value>=5)unlockA('str5');if(bestStr.value>=10)unlockA('str10');
+      if(selDiff.value==='Hard'&&resAcc.value>=70)unlockA('hard');if(mult.value>=3)unlockA('combo3');
+      if(gPlayed.value>=10)unlockA('vet');if(totCorr.value>=100)unlockA('cent');
+      if(selMode.value==='sudden'&&resAcc.value===100)unlockA('sd');if(selMode.value==='blitz')unlockA('blitz');if(pLv.value>=6)unlockA('mythic');
+      const newLv=pLv.value;lvUpMsg.value=newLv>prevLv?'🎉 Level Up! Now Level '+newLv+' — '+LVLS[newLv-1]?.title+'!':'Total XP: '+totXP.value.toLocaleString()+' · Keep going!';
+      lb.value.push({name:prof.value?.name||'Player',avatar:prof.value?.avatar||'👾',cat:selCat.value,diff:selDiff.value,mode:mLbl.value,score:pts2.value,correct:corrCnt.value,total:qs.value.length,acc:resAcc.value,date:new Date().toLocaleDateString()});
+      lb.value.sort((a,b2)=>b2.score-a.score);lb.value=lb.value.slice(0,20);
+      save();if(resAcc.value===100)spCF();snd('fin');scr.value='results';
+      nextTick(()=>{setTimeout(()=>{ringOff.value=C427*(1-corrCnt.value/qs.value.length);},400);});
+    }
+    function doReplay(){ringOff.value=C427;startQuiz();}
+    function goHome(){stopT();ringOff.value=C427;scr.value='landing';}
+    onMounted(()=>{
+      const st=document.getElementById('stars');
+      for(let i=0;i<80;i++){const s=document.createElement('div');s.className='star';s.style.cssText='width:'+(Math.random()*2+1)+'px;height:'+(Math.random()*2+1)+'px;left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;--dur:'+(2+Math.random()*4)+'s;--dl:'+(Math.random()*4)+'s';st.appendChild(s);}
+      setTimeout(()=>{scr.value=prof.value?'landing':'setup';},2800);
+    });
+    onUnmounted(()=>stopT());
+    return {scr,avatars,tmpAv,tmpNm,saveProf,ptab,selCat,selDiff,selMode,selCnt,cats,diffs,modes,canStart,mLbl,catHint,diffHint,loadMsg,loadSub,pLv,lvData,xpPct,totXP,gPlayed,oAcc,atBS,totCorr,perfG,fAvg,bScore,lb,prof,uAch,allAch,studyCat,studyDiff,studyCards,studyIdx,cardFlipped,studyRatings,studyProgress,startStudy,flipCard,rateCard,nextCard,prevCard,restartStudy,goPlayFromStudy,qs,qIdx,curQ,progPct,pts2,streak,bestStr,mult,ansd,isCor,isTout,lastPts,elim,hintLtr,tLeft,tMax,tOff,tCls,tClr,fbIc,fbTt,fbCl,aRfs,getAC,doAns,doNext,uLL,doFifty,doHint,doAnalogy,doXTime,doSkip,showAnalogy,currentAnalogy,sdStr,corrCnt,resAcc,resAT,resTr,resTl,resTlC,resMg,eBadges,ringOff,sXP,lvUpMsg,rTab,pAns,doFinish,doReplay,goHome,startQuiz,fps,prts,cfs,flash,toast};
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
