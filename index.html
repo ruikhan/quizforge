@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="theme-color" content="#03040a"/>
+<link rel="manifest" href="./manifest.json"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="QuizForge"/>
+<link rel="apple-touch-icon" href="./icons/icon-192.png"/>
 <title>QuizForge ULTRA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
@@ -499,6 +504,11 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:998;
       </div>
     </div>
 
+    <button v-if="canInstall" @click="promptInstall"
+      style="width:100%;padding:13px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.3);border-radius:var(--r);color:var(--accent);font-family:'Orbitron',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:2px;cursor:pointer;transition:var(--tr);">
+      &#128242; Install QuizForge App
+    </button>
+
     <div class="land-footer">
       University of Nueva Caceres &middot; School of Computer and Information Sciences<br/>
       <span class="dev-credit">&#9889; Developed by Justine Villarosa</span>
@@ -881,193 +891,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:998;
 <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
 <script>
 const {createApp,ref,computed,nextTick,onMounted,onUnmounted}=Vue;
-
-const QUESTION_BANK = {
-  "Science": {
-    "Easy": [
-      {question:"What is the chemical symbol for water?",options:{A:"H2O",B:"CO2",C:"O2",D:"NaCl"},correct:"A",explanation:"Water is composed of two hydrogen atoms and one oxygen atom, giving it the formula H2O."},
-      {question:"How many planets are in our solar system?",options:{A:"7",B:"8",C:"9",D:"10"},correct:"B",explanation:"There are 8 planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune."},
-      {question:"What gas do plants absorb during photosynthesis?",options:{A:"Oxygen",B:"Nitrogen",C:"Carbon Dioxide",D:"Hydrogen"},correct:"C",explanation:"Plants absorb CO2 and convert it into glucose and oxygen using sunlight."},
-      {question:"What is the closest star to Earth?",options:{A:"Sirius",B:"Alpha Centauri",C:"Betelgeuse",D:"The Sun"},correct:"D",explanation:"The Sun is approximately 93 million miles from Earth — our nearest star."},
-      {question:"What is the hardest natural substance on Earth?",options:{A:"Gold",B:"Iron",C:"Diamond",D:"Quartz"},correct:"C",explanation:"Diamond scores 10 on the Mohs hardness scale."},
-      {question:"What organ pumps blood through the human body?",options:{A:"Lungs",B:"Liver",C:"Kidney",D:"Heart"},correct:"D",explanation:"The heart is the muscular organ responsible for circulating blood."},
-      {question:"What is the freezing point of water in Celsius?",options:{A:"100°C",B:"0°C",C:"-10°C",D:"32°C"},correct:"B",explanation:"Water freezes at 0°C at standard atmospheric pressure."},
-      {question:"What force pulls objects toward Earth?",options:{A:"Magnetism",B:"Gravity",C:"Friction",D:"Tension"},correct:"B",explanation:"Gravity is the force attracting objects with mass toward one another."},
-      {question:"What is the basic unit of life?",options:{A:"Atom",B:"Tissue",C:"Cell",D:"Organ"},correct:"C",explanation:"The cell is the fundamental structural and functional unit of all living organisms."},
-      {question:"Which planet is known as the Red Planet?",options:{A:"Venus",B:"Jupiter",C:"Saturn",D:"Mars"},correct:"D",explanation:"Mars appears red due to iron oxide (rust) on its surface."},
-    ],
-    "Medium": [
-      {question:"What is the speed of light in a vacuum (approximately)?",options:{A:"150,000 km/s",B:"300,000 km/s",C:"450,000 km/s",D:"600,000 km/s"},correct:"B",explanation:"The speed of light is approximately 299,792 km/s."},
-      {question:"What is the atomic number of Carbon?",options:{A:"4",B:"6",C:"8",D:"12"},correct:"B",explanation:"Carbon has 6 protons in its nucleus, giving it atomic number 6."},
-      {question:"Which part of the cell contains genetic material?",options:{A:"Mitochondria",B:"Ribosome",C:"Nucleus",D:"Cell membrane"},correct:"C",explanation:"The nucleus houses the cell's DNA and controls gene expression."},
-      {question:"What is Newton's Second Law of Motion?",options:{A:"F = mv",B:"F = ma",C:"E = mc²",D:"P = mv"},correct:"B",explanation:"Force equals mass times acceleration (F = ma)."},
-      {question:"What type of bond holds water molecules together?",options:{A:"Ionic bond",B:"Covalent bond",C:"Hydrogen bond",D:"Metallic bond"},correct:"C",explanation:"Water molecules are attracted to each other by hydrogen bonds."},
-      {question:"Which planet has the most moons?",options:{A:"Jupiter",B:"Saturn",C:"Uranus",D:"Neptune"},correct:"B",explanation:"Saturn has over 140 confirmed moons, the most of any planet."},
-      {question:"What is the powerhouse of the cell?",options:{A:"Nucleus",B:"Golgi apparatus",C:"Mitochondria",D:"Endoplasmic reticulum"},correct:"C",explanation:"Mitochondria produce ATP — the 'powerhouse of the cell'."},
-      {question:"What is the most abundant gas in Earth's atmosphere?",options:{A:"Oxygen",B:"Carbon Dioxide",C:"Nitrogen",D:"Argon"},correct:"C",explanation:"Nitrogen makes up about 78% of Earth's atmosphere."},
-      {question:"What is DNA made of?",options:{A:"Amino acids",B:"Fatty acids",C:"Nucleotides",D:"Monosaccharides"},correct:"C",explanation:"DNA is composed of nucleotides — each containing a phosphate group, a sugar, and a nitrogenous base."},
-      {question:"What does pH measure?",options:{A:"Temperature",B:"Acidity or alkalinity",C:"Electrical charge",D:"Density"},correct:"B",explanation:"pH measures the concentration of hydrogen ions, indicating how acidic or alkaline a solution is."},
-    ],
-    "Hard": [
-      {question:"What is the Heisenberg Uncertainty Principle?",options:{A:"Energy and mass are equivalent",B:"Position and momentum cannot both be precisely known simultaneously",C:"Entropy always increases in a closed system",D:"Force equals mass times acceleration"},correct:"B",explanation:"The more precisely a particle's position is known, the less precisely its momentum can be determined."},
-      {question:"What is the half-life of Carbon-14?",options:{A:"1,430 years",B:"3,680 years",C:"5,730 years",D:"11,460 years"},correct:"C",explanation:"Carbon-14 has a half-life of approximately 5,730 years."},
-      {question:"Which subatomic particle has no electric charge?",options:{A:"Proton",B:"Electron",C:"Neutron",D:"Positron"},correct:"C",explanation:"Neutrons carry no electric charge."},
-      {question:"What is gravitational lensing?",options:{A:"Light absorbed by black holes",B:"Light bending around massive objects due to curved spacetime",C:"Reflection of starlight off planets",D:"Diffraction of radio waves"},correct:"B",explanation:"Massive objects curve spacetime, bending the path of light."},
-      {question:"What type of radiation has the highest penetrating power?",options:{A:"Alpha",B:"Beta",C:"Gamma",D:"Infrared"},correct:"C",explanation:"Gamma rays are high-energy electromagnetic radiation with the greatest penetrating power."},
-      {question:"What is the Pauli Exclusion Principle?",options:{A:"No two identical fermions can occupy the same quantum state simultaneously",B:"Opposite charges attract",C:"Energy is conserved in all systems",D:"Every action has an equal and opposite reaction"},correct:"A",explanation:"No two identical fermions can share the same quantum state."},
-    ],
-  },
-  "History": {
-    "Easy": [
-      {question:"In what year did World War II end?",options:{A:"1943",B:"1944",C:"1945",D:"1946"},correct:"C",explanation:"WWII ended in 1945 — Germany in May, Japan in September."},
-      {question:"Who was the first President of the United States?",options:{A:"Abraham Lincoln",B:"Thomas Jefferson",C:"John Adams",D:"George Washington"},correct:"D",explanation:"George Washington served as the first U.S. President from 1789 to 1797."},
-      {question:"Where were the first modern Olympic Games held (1896)?",options:{A:"Paris",B:"London",C:"Athens",D:"Rome"},correct:"C",explanation:"The modern Olympic Games were revived in Athens, Greece, in 1896."},
-      {question:"Who was the Egyptian queen known for alliances with Julius Caesar and Mark Antony?",options:{A:"Nefertiti",B:"Cleopatra",C:"Hatshepsut",D:"Isis"},correct:"B",explanation:"Cleopatra VII formed alliances with both Julius Caesar and Mark Antony."},
-      {question:"What wall divided East and West Berlin?",options:{A:"The Iron Wall",B:"Hadrian's Wall",C:"The Berlin Wall",D:"The Great Barrier"},correct:"C",explanation:"The Berlin Wall was built in 1961 and fell in 1989."},
-      {question:"Who painted the Mona Lisa?",options:{A:"Michelangelo",B:"Raphael",C:"Leonardo da Vinci",D:"Botticelli"},correct:"C",explanation:"Leonardo da Vinci painted the Mona Lisa between approximately 1503 and 1519."},
-      {question:"In what year did Christopher Columbus first reach the Americas?",options:{A:"1488",B:"1492",C:"1498",D:"1504"},correct:"B",explanation:"Columbus first reached the Americas on October 12, 1492."},
-      {question:"What ancient civilization built the Great Pyramids?",options:{A:"Romans",B:"Greeks",C:"Egyptians",D:"Mesopotamians"},correct:"C",explanation:"The Great Pyramids of Giza were built by ancient Egyptians around 2560 BC."},
-    ],
-    "Medium": [
-      {question:"Which empire was the largest in history by land area?",options:{A:"Roman Empire",B:"British Empire",C:"Mongol Empire",D:"Ottoman Empire"},correct:"B",explanation:"The British Empire covered about 24% of Earth's land area at its peak."},
-      {question:"What ship sank on its maiden voyage in 1912?",options:{A:"Lusitania",B:"Titanic",C:"Britannic",D:"Olympic"},correct:"B",explanation:"The RMS Titanic sank on April 15, 1912, after striking an iceberg."},
-      {question:"Who led the Cuban Revolution in 1959?",options:{A:"Che Guevara",B:"Fulgencio Batista",C:"Fidel Castro",D:"Raúl Castro"},correct:"C",explanation:"Fidel Castro led the Cuban Revolution, establishing a communist government."},
-      {question:"What was the name of the first artificial satellite?",options:{A:"Explorer 1",B:"Vostok 1",C:"Sputnik 1",D:"Apollo 1"},correct:"C",explanation:"Sputnik 1 was launched by the Soviet Union on October 4, 1957."},
-      {question:"The Magna Carta was signed in which year?",options:{A:"1066",B:"1215",C:"1348",D:"1492"},correct:"B",explanation:"King John of England signed the Magna Carta in 1215."},
-      {question:"Which civilization built Machu Picchu?",options:{A:"Aztec",B:"Maya",C:"Olmec",D:"Inca"},correct:"D",explanation:"Machu Picchu was built by the Inca in the 15th century."},
-      {question:"In which country did the Meiji Restoration occur?",options:{A:"China",B:"Korea",C:"Japan",D:"Vietnam"},correct:"C",explanation:"The Meiji Restoration of 1868 modernized Japan."},
-    ],
-    "Hard": [
-      {question:"What was the primary cause of the Thirty Years' War (1618–1648)?",options:{A:"Trade route competition",B:"Religious and political conflicts in the Holy Roman Empire",C:"Ottoman expansion into Europe",D:"Spanish colonialism"},correct:"B",explanation:"The war began as Protestant vs Catholic conflicts and expanded into a European war."},
-      {question:"Who wrote 'The Art of War'?",options:{A:"Confucius",B:"Sun Tzu",C:"Lao Tzu",D:"Mencius"},correct:"B",explanation:"Sun Tzu wrote The Art of War around the 5th century BC."},
-      {question:"The Congress of Vienna (1814–1815) was convened primarily to:",options:{A:"Establish the United Nations",B:"Redraw Europe after Napoleon's defeat",C:"Negotiate the end of WWI",D:"Divide Africa among European powers"},correct:"B",explanation:"The Congress of Vienna reorganized Europe after Napoleon's defeat."},
-      {question:"What was the Sykes-Picot Agreement?",options:{A:"A peace treaty ending WWI",B:"A secret deal dividing the Middle East between Britain and France",C:"A German-Ottoman alliance",D:"A Russia-Britain trade agreement"},correct:"B",explanation:"The 1916 secret treaty divided Ottoman Middle Eastern territories between Britain and France."},
-      {question:"Who was the last Tsar of Russia?",options:{A:"Alexander III",B:"Alexander II",C:"Nicholas I",D:"Nicholas II"},correct:"D",explanation:"Nicholas II was the last Russian Tsar, abdicated 1917 and executed in 1918."},
-    ],
-  },
-  "Technology": {
-    "Easy": [
-      {question:"What does 'CPU' stand for?",options:{A:"Central Processing Unit",B:"Computer Power Unit",C:"Core Program Utility",D:"Central Power Unit"},correct:"A",explanation:"CPU stands for Central Processing Unit."},
-      {question:"Which company created the iPhone?",options:{A:"Samsung",B:"Google",C:"Apple",D:"Microsoft"},correct:"C",explanation:"Apple Inc. released the first iPhone in June 2007."},
-      {question:"What does 'HTML' stand for?",options:{A:"Hyperlink Text Markup Language",B:"HyperText Markup Language",C:"High-level Text Machine Language",D:"Hyper Transfer Markup Language"},correct:"B",explanation:"HTML stands for HyperText Markup Language."},
-      {question:"What is the function of RAM?",options:{A:"Long-term storage",B:"Displaying graphics",C:"Temporary memory for running programs",D:"Internet connectivity"},correct:"C",explanation:"RAM is volatile memory storing data currently used by the CPU."},
-      {question:"What programming language is used for web styling?",options:{A:"JavaScript",B:"Python",C:"CSS",D:"SQL"},correct:"C",explanation:"CSS (Cascading Style Sheets) styles HTML web pages."},
-      {question:"What does 'URL' stand for?",options:{A:"Universal Resource Locator",B:"Uniform Resource Locator",C:"Unified Remote Link",D:"Universal Relay Link"},correct:"B",explanation:"URL stands for Uniform Resource Locator."},
-      {question:"What does 'Wi-Fi' enable?",options:{A:"Wireless internet connectivity",B:"Wired file transfers",C:"Bluetooth pairing",D:"Satellite communication"},correct:"A",explanation:"Wi-Fi allows devices to connect wirelessly via radio waves."},
-      {question:"What language is primarily used for web interactivity?",options:{A:"Java",B:"Python",C:"JavaScript",D:"C++"},correct:"C",explanation:"JavaScript creates interactive and dynamic web pages."},
-    ],
-    "Medium": [
-      {question:"What is the binary representation of decimal 10?",options:{A:"1010",B:"1001",C:"1100",D:"0110"},correct:"A",explanation:"Decimal 10 = 8+2 = binary 1010."},
-      {question:"Which data structure uses LIFO?",options:{A:"Queue",B:"Stack",C:"Linked List",D:"Binary Tree"},correct:"B",explanation:"A Stack follows Last In, First Out ordering."},
-      {question:"What is the purpose of an API?",options:{A:"Store data",B:"Allow software systems to communicate",C:"Design user interfaces",D:"Encrypt network traffic"},correct:"B",explanation:"An API (Application Programming Interface) defines how software components interact."},
-      {question:"What does 'SQL' stand for?",options:{A:"Standard Query Language",B:"Sequential Query Language",C:"Structured Query Language",D:"System Query Language"},correct:"C",explanation:"SQL stands for Structured Query Language."},
-      {question:"Which algorithm has average O(n log n) time complexity?",options:{A:"Bubble Sort",B:"Insertion Sort",C:"Merge Sort",D:"Selection Sort"},correct:"C",explanation:"Merge Sort consistently achieves O(n log n) complexity."},
-      {question:"What does 'OOP' stand for?",options:{A:"Object-Oriented Programming",B:"Online Optimization Protocol",C:"Output-Oriented Processing",D:"Object Output Program"},correct:"A",explanation:"OOP is a paradigm based on bundling data and behavior in objects."},
-      {question:"What is an IP address?",options:{A:"A software identifier",B:"A numerical label for a network device",C:"An encryption key",D:"A type of network cable"},correct:"B",explanation:"An IP address uniquely identifies a device on a network."},
-    ],
-    "Hard": [
-      {question:"What is the time complexity of searching a balanced BST?",options:{A:"O(1)",B:"O(n)",C:"O(log n)",D:"O(n²)"},correct:"C",explanation:"Each comparison in a balanced BST eliminates half the tree — O(log n)."},
-      {question:"What is the CAP theorem?",options:{A:"Consistency, Availability, Partition Tolerance — only 2 guaranteed",B:"Caching, Authentication, Performance",C:"Concurrency, Atomicity, Persistence",D:"Clustering, Access Control, Persistence"},correct:"A",explanation:"A distributed system can only guarantee two of: Consistency, Availability, Partition Tolerance."},
-      {question:"What is a deadlock in operating systems?",options:{A:"A virus freezing resources",B:"Processes waiting for each other's resources indefinitely",C:"Hardware failure locking the CPU",D:"Memory overflow causing a halt"},correct:"B",explanation:"Deadlock is a circular dependency where processes wait forever for resources."},
-      {question:"Key difference between TCP and UDP?",options:{A:"TCP is faster; UDP is more reliable",B:"TCP guarantees delivery; UDP is faster but not guaranteed",C:"UDP is for files; TCP for streaming",D:"No practical difference"},correct:"B",explanation:"TCP guarantees ordered, reliable delivery. UDP is faster but unguaranteed."},
-      {question:"In asymmetric encryption, what encrypts data for a recipient?",options:{A:"Recipient's private key",B:"Sender's private key",C:"Recipient's public key",D:"Shared secret key"},correct:"C",explanation:"Data is encrypted with the recipient's public key, decrypted only with their private key."},
-    ],
-  },
-  "Geography": {
-    "Easy": [
-      {question:"What is the largest continent by area?",options:{A:"Africa",B:"North America",C:"Asia",D:"Europe"},correct:"C",explanation:"Asia covers approximately 44.6 million km²."},
-      {question:"What is the capital of France?",options:{A:"Lyon",B:"Paris",C:"Marseille",D:"Nice"},correct:"B",explanation:"Paris is the capital of France."},
-      {question:"Which is the longest river in the world?",options:{A:"Amazon",B:"Congo",C:"Yangtze",D:"Nile"},correct:"D",explanation:"The Nile stretches approximately 6,650 km."},
-      {question:"On which continent is the Sahara Desert?",options:{A:"Asia",B:"Australia",C:"Africa",D:"South America"},correct:"C",explanation:"The Sahara spans across North Africa."},
-      {question:"What is the smallest country in the world?",options:{A:"Monaco",B:"San Marino",C:"Vatican City",D:"Liechtenstein"},correct:"C",explanation:"Vatican City covers just 0.44 km²."},
-      {question:"Which ocean is the largest?",options:{A:"Atlantic",B:"Indian",C:"Arctic",D:"Pacific"},correct:"D",explanation:"The Pacific Ocean covers about 165 million km²."},
-      {question:"What is the tallest mountain in the world?",options:{A:"K2",B:"Kangchenjunga",C:"Mount Everest",D:"Lhotse"},correct:"C",explanation:"Mount Everest stands at 8,848.86 meters."},
-    ],
-    "Medium": [
-      {question:"What is the capital of Australia?",options:{A:"Sydney",B:"Melbourne",C:"Brisbane",D:"Canberra"},correct:"D",explanation:"Canberra is Australia's capital."},
-      {question:"Through how many countries does the Amazon River flow?",options:{A:"2",B:"3",C:"4",D:"5"},correct:"B",explanation:"The Amazon flows through Peru, Colombia, and Brazil."},
-      {question:"Which country has the most natural lakes?",options:{A:"Russia",B:"United States",C:"Canada",D:"Finland"},correct:"C",explanation:"Canada has over 60% of the world's lakes."},
-      {question:"What is the world's deepest lake?",options:{A:"Lake Superior",B:"Caspian Sea",C:"Lake Baikal",D:"Lake Tanganyika"},correct:"C",explanation:"Lake Baikal in Russia is 1,642 meters deep."},
-      {question:"What is the driest desert on Earth?",options:{A:"Sahara",B:"Arabian",C:"Atacama",D:"Gobi"},correct:"C",explanation:"The Atacama receives less than 1mm of rain per year in some areas."},
-      {question:"Which country contains most of the Amazon rainforest?",options:{A:"Colombia",B:"Venezuela",C:"Peru",D:"Brazil"},correct:"D",explanation:"Brazil contains approximately 60% of the Amazon rainforest."},
-    ],
-    "Hard": [
-      {question:"What is the Mercator Projection known for distorting?",options:{A:"Shape near the equator",B:"Size of landmasses near the poles",C:"Location of the date line",D:"Ocean current directions"},correct:"B",explanation:"The Mercator Projection exaggerates land size near the poles."},
-      {question:"Which country has the most time zones?",options:{A:"Russia",B:"United States",C:"China",D:"France"},correct:"D",explanation:"France spans 12 time zones including overseas territories."},
-      {question:"What is the 'Wallace Line'?",options:{A:"Arctic/Antarctic boundary",B:"Biogeographical boundary separating Asian and Australasian fauna",C:"The international dateline",D:"The equatorial climate boundary"},correct:"B",explanation:"The Wallace Line separates Asian and Australian animal species."},
-      {question:"What is the Ring of Fire?",options:{A:"A volcanic region around the Indian Ocean",B:"A zone of tectonic activity around the Pacific Ocean",C:"A desert belt across Africa and Asia",D:"A series of volcanoes in Europe"},correct:"B",explanation:"The Ring of Fire is a zone of tectonic plates around the Pacific Ocean causing 90% of earthquakes."},
-    ],
-  },
-  "Pop Culture": {
-    "Easy": [
-      {question:"Who sang 'Shake It Off' in 2014?",options:{A:"Katy Perry",B:"Ariana Grande",C:"Taylor Swift",D:"Beyoncé"},correct:"C",explanation:"Shake It Off was released by Taylor Swift from her album 1989."},
-      {question:"What fictional kingdom does Elsa rule in Frozen?",options:{A:"Arendelle",B:"Agrabah",C:"Corona",D:"Monstropolis"},correct:"A",explanation:"Elsa is the queen of Arendelle in Disney's Frozen (2013)."},
-      {question:"Which superhero is known as the 'Man of Steel'?",options:{A:"Batman",B:"Iron Man",C:"Thor",D:"Superman"},correct:"D",explanation:"Superman is nicknamed the Man of Steel."},
-      {question:"What streaming service produces 'Stranger Things'?",options:{A:"HBO Max",B:"Disney+",C:"Netflix",D:"Amazon Prime"},correct:"C",explanation:"Stranger Things is a Netflix original series."},
-      {question:"What is Harry Potter's owl called?",options:{A:"Errol",B:"Pigwidgeon",C:"Hedwig",D:"Fawkes"},correct:"C",explanation:"Hedwig is Harry Potter's loyal snowy owl."},
-      {question:"Which band performed 'Bohemian Rhapsody'?",options:{A:"The Beatles",B:"Led Zeppelin",C:"Pink Floyd",D:"Queen"},correct:"D",explanation:"Bohemian Rhapsody was written by Freddie Mercury and performed by Queen."},
-      {question:"In what year was the first iPhone released?",options:{A:"2005",B:"2006",C:"2007",D:"2008"},correct:"C",explanation:"The original iPhone went on sale June 29, 2007."},
-    ],
-    "Medium": [
-      {question:"Who plays Tony Stark / Iron Man in the MCU?",options:{A:"Chris Evans",B:"Chris Hemsworth",C:"Robert Downey Jr.",D:"Mark Ruffalo"},correct:"C",explanation:"Robert Downey Jr. portrayed Iron Man from 2008 through Endgame (2019)."},
-      {question:"What is the highest-grossing film of all time (unadjusted)?",options:{A:"Avengers: Endgame",B:"Avatar: The Way of Water",C:"Titanic",D:"Avatar (2009)"},correct:"D",explanation:"Avatar (2009) is the highest-grossing film with over $2.9 billion worldwide."},
-      {question:"What video game features Master Chief?",options:{A:"Call of Duty",B:"Halo",C:"Destiny",D:"Gears of War"},correct:"B",explanation:"Master Chief is the protagonist of the Halo franchise."},
-      {question:"Who directed Pulp Fiction (1994)?",options:{A:"Martin Scorsese",B:"David Fincher",C:"Quentin Tarantino",D:"Coen Brothers"},correct:"C",explanation:"Pulp Fiction was written and directed by Quentin Tarantino."},
-      {question:"What is Walter White's alias in Breaking Bad?",options:{A:"The Cook",B:"Heisenberg",C:"Mr. White",D:"Scarface"},correct:"B",explanation:"Walter White adopts the alias 'Heisenberg'."},
-      {question:"Who created the 'Campbell's Soup Cans' artwork?",options:{A:"Roy Lichtenstein",B:"Jasper Johns",C:"Andy Warhol",D:"Jean-Michel Basquiat"},correct:"C",explanation:"Andy Warhol created the Campbell's Soup Cans in 1962."},
-    ],
-    "Hard": [
-      {question:"What year did the first Star Wars film release?",options:{A:"1975",B:"1977",C:"1979",D:"1981"},correct:"B",explanation:"Star Wars: A New Hope was released on May 25, 1977."},
-      {question:"Who wrote the novel that 'The Godfather' (1972) was based on?",options:{A:"Francis Ford Coppola",B:"Mario Puzo",C:"Robert De Niro",D:"Al Pacino"},correct:"B",explanation:"Mario Puzo wrote the 1969 novel and co-wrote the screenplay."},
-      {question:"What fictional town is the setting of Twin Peaks?",options:{A:"Twin Peaks",B:"Hawkins",C:"Castle Rock",D:"Derry"},correct:"A",explanation:"The show is set in and named after the fictional Twin Peaks, Washington."},
-      {question:"What film won the first Academy Award for Best Picture in 1929?",options:{A:"It Happened One Night",B:"Wings",C:"All Quiet on the Western Front",D:"The Artist"},correct:"B",explanation:"Wings (1927) won the first Academy Award for Outstanding Picture at the 1929 ceremony."},
-    ],
-  },
-  "Mathematics": {
-    "Easy": [
-      {question:"What is the value of π (pi) approximately?",options:{A:"2.14",B:"3.14",C:"4.14",D:"1.41"},correct:"B",explanation:"Pi (π) is approximately 3.14159."},
-      {question:"What is 15% of 200?",options:{A:"25",B:"30",C:"35",D:"40"},correct:"B",explanation:"15% of 200 = 0.15 × 200 = 30."},
-      {question:"What is the square root of 144?",options:{A:"11",B:"12",C:"13",D:"14"},correct:"B",explanation:"12 × 12 = 144."},
-      {question:"How many degrees are in a right angle?",options:{A:"45°",B:"60°",C:"90°",D:"180°"},correct:"C",explanation:"A right angle measures 90 degrees."},
-      {question:"What is 2 to the power of 8?",options:{A:"128",B:"256",C:"512",D:"64"},correct:"B",explanation:"2⁸ = 256."},
-      {question:"What is the sum of angles in a triangle?",options:{A:"90°",B:"180°",C:"270°",D:"360°"},correct:"B",explanation:"The interior angles of any triangle sum to 180 degrees."},
-      {question:"What is 7 × 8?",options:{A:"54",B:"56",C:"58",D:"62"},correct:"B",explanation:"7 × 8 = 56."},
-    ],
-    "Medium": [
-      {question:"What is the derivative of f(x) = x³?",options:{A:"x²",B:"3x²",C:"3x",D:"x⁴/4"},correct:"B",explanation:"Using the power rule: d/dx(x³) = 3x²."},
-      {question:"What is the Pythagorean theorem?",options:{A:"a + b = c",B:"a² + b² = c²",C:"a² - b² = c²",D:"2a + 2b = c"},correct:"B",explanation:"In a right triangle: a² + b² = c²."},
-      {question:"Probability of rolling a 6 twice in a row?",options:{A:"1/6",B:"1/12",C:"1/36",D:"1/18"},correct:"C",explanation:"P(6 twice) = 1/6 × 1/6 = 1/36."},
-      {question:"What is the formula for the area of a circle?",options:{A:"2πr",B:"πr²",C:"πd",D:"2πr²"},correct:"B",explanation:"Area = πr²."},
-      {question:"What is log₁₀(1000)?",options:{A:"2",B:"3",C:"4",D:"10"},correct:"B",explanation:"log₁₀(1000) = 3 because 10³ = 1000."},
-      {question:"What is 0! (zero factorial)?",options:{A:"0",B:"Undefined",C:"1",D:"Infinity"},correct:"C",explanation:"By mathematical convention, 0! = 1."},
-      {question:"What is the compound interest formula?",options:{A:"A = P(1 + r)t",B:"A = P(1 + r/n)^(nt)",C:"A = Prt",D:"A = P + rt"},correct:"B",explanation:"Compound interest: A = P(1 + r/n)^(nt)."},
-    ],
-    "Hard": [
-      {question:"What is Euler's Identity?",options:{A:"e^iπ + 1 = 0",B:"e^π = -1",C:"i² = 1",D:"π + e = 0"},correct:"A",explanation:"Euler's Identity e^(iπ) + 1 = 0 connects five fundamental mathematical constants."},
-      {question:"Limit of sin(x)/x as x approaches 0?",options:{A:"0",B:"Undefined",C:"∞",D:"1"},correct:"D",explanation:"The limit of sin(x)/x as x→0 = 1."},
-      {question:"Which is a prime number?",options:{A:"91",B:"97",C:"99",D:"87"},correct:"B",explanation:"97 is prime. 91=7×13, 99=9×11, 87=3×29."},
-      {question:"Sum of the infinite series 1 + 1/2 + 1/4 + 1/8 + ...?",options:{A:"1.5",B:"1.75",C:"2",D:"Diverges"},correct:"C",explanation:"Sum = a/(1-r) = 1/(1-0.5) = 2."},
-      {question:"What does the 'P vs NP' problem ask?",options:{A:"Whether prime numbers are infinite",B:"Whether every verifiable problem can also be quickly solved",C:"Whether parallel computing solves all problems in polynomial time",D:"Whether quantum computers outperform classical ones"},correct:"B",explanation:"P vs NP asks if every easily verifiable problem is also easily solvable."},
-      {question:"What is the Fibonacci sequence rule?",options:{A:"Each number is the product of the two before it",B:"Each number is the sum of the two preceding numbers",C:"Each number doubles the previous",D:"Each number is prime"},correct:"B",explanation:"Fibonacci: each number = sum of the two before it. (1, 1, 2, 3, 5, 8...)"},
-    ],
-  },
-};
-
-// Local API — replaces PHP fetch
-function localAPI(category, difficulty, count) {
-  if (!category || !difficulty) {
-    return { categories: Object.keys(QUESTION_BANK), difficulties: ["Easy","Medium","Hard"] };
-  }
-  const pool = (QUESTION_BANK[category]?.[difficulty] || []).slice();
-  // Shuffle
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  const selected = pool.slice(0, Math.min(count, pool.length)).map((q, i) => ({...q, id: i+1}));
-  return { category, difficulty, count: selected.length, questions: selected };
-}
-
+const API='./api/questions.php';
 const T30=30,T8=8,C132=132,C427=427;
 const PC=['#00d4ff','#7c3aed','#00ff88','#ff00d4','#ffc300','#ff3860'];
 const LVLS=[
@@ -1109,6 +933,10 @@ createApp({
     const bScore=ref(parseInt(ls.getItem('qf_best')||'0'));
     const studyProgressStore=ref(JSON.parse(ls.getItem('qf_study')||'{}'));
     const allAch=ALL_ACH;
+    // PWA install prompt
+    const installPrompt=ref(null);const canInstall=ref(false);
+    window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();installPrompt.value=e;canInstall.value=true;});
+    async function promptInstall(){if(!installPrompt.value)return;installPrompt.value.prompt();const{outcome}=await installPrompt.value.userChoice;if(outcome==='accepted')canInstall.value=false;}
     const oAcc=computed(()=>allAccs.value.length?Math.round(allAccs.value.reduce((a,b)=>a+b,0)/allAccs.value.length):0);
     function save(){
       ls.setItem('qf_xp',totXP.value);ls.setItem('qf_lb',JSON.stringify(lb.value));
@@ -1154,8 +982,9 @@ createApp({
     async function startStudy(){
       scr.value='loading';loadMsg.value='PREPARING CARDS';loadSub.value=studyCat.value+' · '+studyDiff.value;
       try{
-        const data=localAPI(studyCat.value, studyDiff.value, 10);
-        if(data.error)throw new Error(data.error);
+        const url=API+'?category='+encodeURIComponent(studyCat.value)+'&difficulty='+encodeURIComponent(studyDiff.value)+'&count=10';
+        const res=await fetch(url);if(!res.ok)throw new Error('HTTP '+res.status);
+        const data=await res.json();if(data.error)throw new Error(data.error);
         const anArr=ANALOGIES[studyCat.value]?.[studyDiff.value]||[];
         studyCards.value=data.questions.map((q,i)=>({
           ...q,
@@ -1215,8 +1044,9 @@ createApp({
       if(!canStart.value)return;scr.value='loading';loadMsg.value='FORGING QUIZ';loadSub.value=selCat.value+' · '+selDiff.value+' · '+mLbl.value;
       try{
         const cnt=selMode.value==='blitz'||selMode.value==='zen'?10:selMode.value==='sudden'?10:selCnt.value;
-        const data=localAPI(selCat.value, selDiff.value, cnt);
-        if(data.error)throw new Error(data.error);
+        const url=API+'?category='+encodeURIComponent(selCat.value)+'&difficulty='+encodeURIComponent(selDiff.value)+'&count='+cnt;
+        const res=await fetch(url);if(!res.ok)throw new Error('HTTP '+res.status);
+        const data=await res.json();if(data.error)throw new Error(data.error);
         qs.value=data.questions;qIdx.value=0;pts2.value=0;streak.value=0;bestStr.value=0;mult.value=1;
         timings.value=[];pAns.value=[];ansd.value=false;elim.value=[];hintLtr.value=null;sdStr.value=0;
         uLL.value={fifty:false,hint:false,analogy:false,time:false,skip:false};tMax.value=T30;lastPts.value=0;ringOff.value=C427;showAnalogy.value=false;currentAnalogy.value='';
@@ -1289,9 +1119,18 @@ createApp({
       setTimeout(()=>{scr.value=prof.value?'landing':'setup';},2800);
     });
     onUnmounted(()=>stopT());
-    return {scr,avatars,tmpAv,tmpNm,saveProf,ptab,selCat,selDiff,selMode,selCnt,cats,diffs,modes,canStart,mLbl,catHint,diffHint,loadMsg,loadSub,pLv,lvData,xpPct,totXP,gPlayed,oAcc,atBS,totCorr,perfG,fAvg,bScore,lb,prof,uAch,allAch,studyCat,studyDiff,studyCards,studyIdx,cardFlipped,studyRatings,studyProgress,startStudy,flipCard,rateCard,nextCard,prevCard,restartStudy,goPlayFromStudy,qs,qIdx,curQ,progPct,pts2,streak,bestStr,mult,ansd,isCor,isTout,lastPts,elim,hintLtr,tLeft,tMax,tOff,tCls,tClr,fbIc,fbTt,fbCl,aRfs,getAC,doAns,doNext,uLL,doFifty,doHint,doAnalogy,doXTime,doSkip,showAnalogy,currentAnalogy,sdStr,corrCnt,resAcc,resAT,resTr,resTl,resTlC,resMg,eBadges,ringOff,sXP,lvUpMsg,rTab,pAns,doFinish,doReplay,goHome,startQuiz,fps,prts,cfs,flash,toast};
+return {scr,avatars,tmpAv,tmpNm,saveProf,ptab,selCat,selDiff,selMode,selCnt,cats,diffs,modes,canStart,mLbl,catHint,diffHint,loadMsg,loadSub,pLv,lvData,xpPct,totXP,gPlayed,oAcc,atBS,totCorr,perfG,fAvg,bScore,lb,prof,uAch,allAch,studyCat,studyDiff,studyCards,studyIdx,cardFlipped,studyRatings,studyProgress,startStudy,flipCard,rateCard,nextCard,prevCard,restartStudy,goPlayFromStudy,qs,qIdx,curQ,progPct,pts2,streak,bestStr,mult,ansd,isCor,isTout,lastPts,elim,hintLtr,tLeft,tMax,tOff,tCls,tClr,fbIc,fbTt,fbCl,aRfs,getAC,doAns,doNext,uLL,doFifty,doHint,doAnalogy,doXTime,doSkip,showAnalogy,currentAnalogy,sdStr,corrCnt,resAcc,resAT,resTr,resTl,resTlC,resMg,eBadges,ringOff,sXP,lvUpMsg,rTab,pAns,doFinish,doReplay,goHome,startQuiz,fps,prts,cfs,flash,toast,canInstall,promptInstall};
   }
 }).mount('#app');
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('[QuizForge SW] Registered:', reg.scope))
+      .catch(err => console.warn('[QuizForge SW] Registration failed:', err));
+  });
+}
 </script>
 </body>
 </html>
